@@ -1,0 +1,39 @@
+robot_type: robotis_ai_worker
+time_source: header
+
+streams:
+  - name: observation.state
+    role: state
+    topic: /joint_states
+    msg_field: position
+    unit: rad
+    nominal_hz: 100
+
+  - name: action.arm_left
+    role: action
+    topic: /leader/joint_trajectory_command_broadcaster_left/joint_trajectory
+    msg_field: positions
+    unit: rad
+    nominal_hz: 200
+
+  - name: action.arm_right
+    role: action
+    topic: /leader/joint_trajectory_command_broadcaster_right/joint_trajectory
+    msg_field: positions
+    unit: rad
+    nominal_hz: 200
+
+  - name: observation.images.head
+    role: camera
+    topic: /zed/zed_node/left/image_rect_color/compressed
+    nominal_hz: 15
+
+  - name: observation.images.wrist_left
+    role: camera
+    topic: /camera_left/camera_left/color/image_rect_raw/compressed
+    nominal_hz: 30
+
+  - name: observation.images.wrist_right
+    role: camera
+    topic: /camera_right/camera_right/color/image_rect_raw/compressed
+    nominal_hz: 30

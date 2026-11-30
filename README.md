@@ -20,8 +20,8 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 ## Roadmap
 
 - [x] Project setup
-- [ ] Explore real robot data
-- [ ] Canonical data model
+- [x] Explore real robot data
+- [x] Canonical data model
 - [ ] Ingestion connectors
 - [ ] Time-alignment engine
 - [ ] Validation and quality reports
