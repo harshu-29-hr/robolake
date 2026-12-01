@@ -24,7 +24,7 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 - [x] Canonical data model
 - [x] Ingestion connectors (MCAP ✅ · HDF5 · LeRobot)
 - [x] Time-alignment engine
-- [ ] Validation and quality reports
+- [x] Validation and quality reports
 - [ ] Storage and LeRobot export
 - [ ] CLI, API and Hugging Face Space demo
 - [ ] Streaming fleet ingestion
