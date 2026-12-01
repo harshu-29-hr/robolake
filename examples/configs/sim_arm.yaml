@@ -1,0 +1,24 @@
+robot_type: robolake_sim_arm
+time_source: header
+
+streams:
+  - name: observation.state
+    role: state
+    topic: /joint_states
+    msg_field: position
+    names: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]
+    unit: rad
+    nominal_hz: 100
+
+  - name: action
+    role: action
+    topic: /leader/joint_trajectory
+    msg_field: points.0.positions
+    names: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]
+    unit: rad
+    nominal_hz: 50
+
+  - name: observation.images.front
+    role: camera
+    topic: /camera/image/compressed
+    nominal_hz: 15
