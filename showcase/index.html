@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>robolake — quality checks for robot data</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --line: #30363d; --text: #e6edf3; --muted: #9da7b3;
+    --accent: #f0883e; --ok: #3fb950; --warn: #d29922; --link: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1 { font-size: 44px; margin: 0 0 8px; letter-spacing: -0.5px; }
+  h2 { font-size: 24px; margin: 56px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .tagline { font-size: 20px; color: var(--muted); margin: 0 0 24px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--line);
+         background: var(--panel); color: var(--text); font-weight: 600; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #1b1f24; }
+  .btn:hover { text-decoration: none; filter: brightness(1.1); }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; }
+  .step b { display: block; color: var(--accent); }
+  .step span { font-size: 13px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font-size: 14px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  pre code { background: none; border: 0; padding: 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .stat .n { font-size: 26px; font-weight: 700; }
+  .stat .l { font-size: 13px; color: var(--muted); }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  figure { margin: 0; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 8px; display: block; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .warn { color: var(--warn); } .ok { color: var(--ok); }
+  footer { margin-top: 64px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 720px) {
+    h1 { font-size: 34px; } .flow, .stats { grid-template-columns: 1fr 1fr; } .shots { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>🤖 robolake</h1>
+  <p class="tagline">Open-source pipelines that turn raw ROS 2 / MCAP robot recordings into validated, training-ready LeRobot v3 datasets.</p>
+  <div class="buttons">
+    <a class="btn primary" href="https://github.com/harshu-29-hr/robolake">View on GitHub</a>
+    <a class="btn" href="https://huggingface.co/datasets/Harshith29hr/robolake-sim-demo">Example dataset</a>
+    <a class="btn" href="#try-it">Run the demo</a>
+  </div>
+
+  <h2>The problem</h2>
+  <p>Robots record cameras, joint positions and operator commands at different rates, on different clocks.
+  Raw logs arrive with duplicated messages, missing timestamps, dropped frames and idle time.
+  Before any of it can train a policy, someone has to align it, check it and convert it. robolake does that step.</p>
+
+  <h2>How it works</h2>
+  <div class="flow">
+    <div class="step"><b>Ingest</b><span>MCAP / ROS 2, de-duplicated, sensor time</span></div>
+    <div class="step"><b>Align</b><span>multi-rate streams on one timeline, no future leakage</span></div>
+    <div class="step"><b>Validate</b><span>pass / warn / fail quality report</span></div>
+    <div class="step"><b>Export</b><span>LeRobot v3: Parquet + AV1 video</span></div>
+    <div class="step"><b>Publish</b><span>Hugging Face Hub, private by default</span></div>
+  </div>
+
+  <h2>What it catches</h2>
+  <table>
+    <tr><th>Check</th><th>Finds</th></tr>
+    <tr><td><code>duplicates</code></td><td>messages published more than once</td></tr>
+    <tr><td><code>sensor_clock</code></td><td>messages with no sensor timestamp (falling back to the recorder clock)</td></tr>
+    <tr><td><code>frame_gaps</code></td><td>dropped messages, judged against each stream's expected rate</td></tr>
+    <tr><td><code>coverage</code></td><td>training frames missing a recent sample from a stream</td></tr>
+    <tr><td><code>camera_staleness</code></td><td>images that are old relative to the joint data they're paired with</td></tr>
+    <tr><td><code>finite_values</code></td><td>NaN / infinite values (fails the episode)</td></tr>
+    <tr><td><code>idle_start</code></td><td>long still periods at the start of a recording</td></tr>
+  </table>
+
+  <h2>On a real robot recording</h2>
+  <p>An 8.5-second teleoperation log from a two-armed mobile robot (3 cameras, 25 joints, 16 topics):</p>
+  <div class="stats">
+    <div class="stat"><div class="n">85.8 → 7.2 MB</div><div class="l">raw log → training dataset</div></div>
+    <div class="stat"><div class="n">1,112</div><div class="l">duplicate messages dropped</div></div>
+    <div class="stat"><div class="n">~60 → ~15 ms</div><div class="l">worst camera staleness after re-aligning on a camera clock</div></div>
+    <div class="stat"><div class="n"><span class="warn">⚠️ WARN</span></div><div class="l">23 of 31 checks passed</div></div>
+  </div>
+
+  <h2>Demo</h2>
+  <p>The demo app simulates a robot with problems you choose, then shows what robolake catches.
+  Switch every problem off and it comes back <span class="ok">✅ PASS</span>.</p>
+  <div class="shots">
+    <figure><img src="demo-warn.png" alt="robolake demo showing a WARN quality report"><figcaption>Problems on → WARN</figcaption></figure>
+    <figure><img src="demo-pass.png" alt="robolake demo showing a PASS quality report"><figcaption>Problems off → PASS</figcaption></figure>
+  </div>
+
+  <h2 id="try-it">Try it yourself (no robot needed)</h2>
+<pre><code>git clone https://github.com/harshu-29-hr/robolake.git
+cd robolake
+uv sync --extra lerobot --extra demo
+
+uv run robolake simulate data/raw/sim/demo.mcap
+uv run robolake validate data/raw/sim/demo.mcap -c examples/configs/sim_arm.yaml
+uv run robolake convert  data/raw/sim/demo.mcap -c examples/configs/sim_arm.yaml -o data/lerobot/demo
+
+# the interactive demo, at http://127.0.0.1:7860
+uv run --extra demo python space/app.py</code></pre>
+
+  <footer>
+    Apache-2.0 · Built by <a href="https://github.com/harshu-29-hr">Harshith Raju</a> ·
+    <a href="https://www.linkedin.com/in/harshithraju">LinkedIn</a>
+  </footer>
+</main>
+</body>
+</html>
