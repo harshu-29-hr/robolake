@@ -25,7 +25,7 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 - [x] Ingestion connectors (MCAP ✅ · HDF5 · LeRobot)
 - [x] Time-alignment engine
 - [x] Validation and quality reports
-- [ ] Storage and LeRobot export
+- [x] Storage and LeRobot export
 - [ ] CLI, API and Hugging Face Space demo
 - [ ] Streaming fleet ingestion
 - [ ] PyPI release and docs

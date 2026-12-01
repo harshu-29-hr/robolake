@@ -11,6 +11,8 @@ dependencies = [
     "duckdb>=2.0.1",
     "mcap>=1.6.0",
     "mcap-ros2-support>=0.6.0",
+    "numpy>=2.0,<3",
+    "pillow>=13.0.0",
     "polars>=2.2.0",
     "pyarrow>=26.0.1",
     "pydantic>=2.14.4",
@@ -19,6 +21,11 @@ dependencies = [
 
 [project.scripts]
 robolake = "robolake:main"
+
+[project.optional-dependencies]
+lerobot = [
+    "lerobot[dataset]>=0.7",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
