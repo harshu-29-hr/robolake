@@ -53,3 +53,12 @@ def test_simulation_is_deterministic(tmp_path):
     a = simulate(tmp_path / "a.mcap", SimConfig(seconds=1.0)).read_bytes()
     b = simulate(tmp_path / "b.mcap", SimConfig(seconds=1.0)).read_bytes()
     assert a == b
+
+
+
+def test_dropped_camera_frame_is_flagged(sim_run):
+    config, result = sim_run
+    report = validate(result, align(result, config, reference=CAMERA), config)
+    gaps = next(c for c in report.checks if c.check == "frame_gaps" and c.stream == CAMERA)
+    assert gaps.status is Status.WARN
+    assert gaps.value == 1

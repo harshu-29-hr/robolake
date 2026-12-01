@@ -17,6 +17,28 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 - **Export** training-ready LeRobot v3 datasets to the Hugging Face Hub
 - **Serve** data through a CLI, a REST API and a live demo
 
+## Quickstart
+
+```bash
+git clone https://github.com/harshu-29-hr/robolake.git
+cd robolake
+uv sync --extra lerobot
+
+# make a simulated robot recording (no robot needed)
+uv run robolake simulate data/raw/sim/demo.mcap
+
+# see what's inside a recording
+uv run robolake inspect data/raw/sim/demo.mcap
+
+# check its quality (exit code 1 if any check fails — handy in CI)
+uv run robolake validate data/raw/sim/demo.mcap -c examples/configs/sim_arm.yaml
+
+# convert it into a LeRobot v3 dataset
+uv run robolake convert data/raw/sim/demo.mcap -c examples/configs/sim_arm.yaml -o data/lerobot/sim-demo
+```
+
+For your own robot, run `robolake inspect` on a recording and write a topic-map config like [`examples/configs/robotis_ai_worker.yaml`](examples/configs/robotis_ai_worker.yaml).
+
 ## Roadmap
 
 - [x] Project setup
@@ -26,7 +48,7 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 - [x] Time-alignment engine
 - [x] Validation and quality reports
 - [x] Storage and LeRobot export
-- [ ] CLI, API and Hugging Face Space demo
+- [x] CLI, API and Hugging Face Space demo
 - [ ] Streaming fleet ingestion
 - [ ] PyPI release and docs
 

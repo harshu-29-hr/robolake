@@ -17,10 +17,11 @@ dependencies = [
     "pyarrow>=26.0.1",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.4",
+    "typer>=0.29.3",
 ]
 
 [project.scripts]
-robolake = "robolake:main"
+robolake = "robolake.cli:app"
 
 [project.optional-dependencies]
 lerobot = [

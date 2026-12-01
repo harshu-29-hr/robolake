@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from robolake.align.timeline import AlignResult
 from robolake.ingest.mcap_reader import IngestResult
-from robolake.schema import RobotConfig, Role
+from robolake.schema import RobotConfig, Role, StreamSpec
 
 
 class Status(StrEnum):
@@ -33,6 +33,7 @@ class Thresholds(BaseModel):
     warn_duplicate_ratio: float = 0.05
     warn_idle_fraction: float = 0.20
     idle_epsilon: float = 1e-3
+    gap_factor: float = 1.5  # a gap longer than 1.5x the expected period counts as a dropped message
 
 
 @dataclass
@@ -95,6 +96,8 @@ def validate(
             report.checks.append(_camera_age(spec.name, aligned.frames, t))
         report.checks.append(_duplicates(spec.name, ingest, t))
         report.checks.append(_clock(spec.name, ingest))
+        if spec.nominal_hz:
+            report.checks.append(_frame_gaps(spec, ingest, t))
 
     report.checks.extend(_non_finite(ingest, config))
     report.checks.append(_idle_start(config.by_role(Role.STATE)[0].name, aligned.frames, t))
@@ -138,6 +141,18 @@ def _clock(name: str, ingest: IngestResult) -> CheckResult:
     ratio = fallbacks / read if read else 0.0
     status = Status.WARN if fallbacks else Status.PASS
     return CheckResult("sensor_clock", name, status, ratio, f"{fallbacks} of {read} messages had no sensor timestamp")
+
+
+def _frame_gaps(spec: StreamSpec, ingest: IngestResult, t: Thresholds) -> CheckResult:
+    table = ingest.cameras if spec.role is Role.CAMERA else ingest.numeric
+    times = pl.from_arrow(table.select(["stream", "t_ns"])).filter(pl.col("stream") == spec.name)["t_ns"].sort()
+    gaps_ms = (times.diff().drop_nulls() / 1e6).to_list()
+    limit_ms = t.gap_factor * 1000 / spec.nominal_hz
+    big = [g for g in gaps_ms if g > limit_ms]
+    longest = max(gaps_ms, default=0.0)
+    status = Status.WARN if big else Status.PASS
+    message = f"{len(big)} gaps > {limit_ms:.0f} ms (expected {spec.nominal_hz:g} Hz); longest {longest:.0f} ms"
+    return CheckResult("frame_gaps", spec.name, status, len(big), message)
 
 
 def _non_finite(ingest: IngestResult, config: RobotConfig) -> list[CheckResult]:
