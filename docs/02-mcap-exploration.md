@@ -10,7 +10,7 @@
 ## Topic map
 | Role | Topics | Rate |
 |---|---|---|
-| Cameras | ZED left (head); camera_left & camera_right (wrists), compressed images | head ~15 Hz, wrists ~30 Hz |
+| Cameras | ZED left (head); camera_left & camera_right (wrists), compressed images | all ~15 Hz (wrists publish every frame twice, so ~30 Hz recorded) |
 | Calibration | 5 × `camera_info` | ~15 Hz |
 | State | `/joint_states` (25 joints: 2 arms + mobile base wheels) | ~101 Hz real |
 | Actions | `/leader/joint_trajectory_command_broadcaster_left/right`, `/leader/joystick_controller_left/right` | ~202 Hz recorded |
@@ -19,8 +19,7 @@
 
 ## Rates
 - Joints (~101 Hz) and commands (~202 Hz) run 3–13× faster than the cameras, so aligning them means choosing or interpolating readings per camera frame.
-- Cameras on the same robot run at different rates (wrists 30.4 Hz, head 15.2 Hz), so cameras must be aligned to each other too, not just to the joints.
-- Each wrist camera's calibration topic runs at 15 Hz while its images run at 30 Hz.
+- **Correction (found in Step 3):** the wrist cameras looked like 30.4 Hz, but the reader showed only 129 unique frames each. Every frame is published twice (128 byte-identical duplicates per camera), so the real rate is 15 Hz, the same as the head camera.
 - My first rate metric (median gap) reported ~950 Hz for `/joint_states`, but it was wrong for bursty data. Count ÷ duration is the honest rate.
 - Cameras are not perfectly steady: the head camera's max gap was ~101 ms vs a 66.7 ms period (a late or dropped frame).
 
@@ -43,7 +42,7 @@
 |---|---|---|
 | Timing | each topic at its own rate, bursty | one shared 30 FPS timeline |
 | Clock | int nanoseconds, two clocks | float32 seconds from episode start |
-| Cameras | different rates per camera (15 / 30 Hz) | all cameras on the same timeline |
+| Cameras | 15 Hz each, but wrist frames published twice | all cameras on the same timeline |
 | Duplicates | yes | none |
 | Structure | messages per topic | one row per frame |
 | Compression | none in this file | AV1 video + Parquet |
@@ -51,7 +50,7 @@
 ## What robolake must handle
 - A user-provided **topic map** (cameras / state / actions), since every robot names topics differently.
 - **Align on sensor time** (`header.stamp`), not recorder time.
-- **Align cameras to each other**, not just joints to cameras.
+- **De-duplicate every stream**, cameras included: message rate is not the same as real data rate.
 - **De-duplicate** messages by (topic, timestamp).
 - **Resample** fast streams (100–200 Hz) onto the camera or training timeline.
 - **Flag** dropped camera frames, startup delays and large clock gaps.

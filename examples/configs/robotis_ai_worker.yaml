@@ -12,14 +12,14 @@ streams:
   - name: action.arm_left
     role: action
     topic: /leader/joint_trajectory_command_broadcaster_left/joint_trajectory
-    msg_field: positions
+    msg_field: points.0.positions
     unit: rad
     nominal_hz: 200
 
   - name: action.arm_right
     role: action
     topic: /leader/joint_trajectory_command_broadcaster_right/joint_trajectory
-    msg_field: positions
+    msg_field: points.0.positions
     unit: rad
     nominal_hz: 200
 
@@ -31,9 +31,9 @@ streams:
   - name: observation.images.wrist_left
     role: camera
     topic: /camera_left/camera_left/color/image_rect_raw/compressed
-    nominal_hz: 30
+    nominal_hz: 15
 
   - name: observation.images.wrist_right
     role: camera
     topic: /camera_right/camera_right/color/image_rect_raw/compressed
-    nominal_hz: 30
+    nominal_hz: 15
