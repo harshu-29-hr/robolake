@@ -49,3 +49,10 @@ def test_convert_exports_lerobot_dataset(recording, tmp_path):
     assert result.exit_code == 0, result.output
     assert (out / "meta" / "info.json").exists()
     assert (out / "quality.md").exists()
+
+
+
+def test_push_requires_real_repo_id(recording, tmp_path):
+    result = runner.invoke(app, ["convert", recording, "--config", CONFIG, "--out", str(tmp_path / "ds"), "--push"])
+    assert result.exit_code == 2
+    assert "repo-id" in result.output

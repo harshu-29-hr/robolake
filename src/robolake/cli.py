@@ -66,8 +66,16 @@ def convert(
     tolerance_ms: float = 100.0,
     reference: ReferenceOpt = None,
     force: Annotated[bool, typer.Option(help="Export even if a quality check fails")] = False,
+    push: Annotated[bool, typer.Option(help="Upload the dataset to the Hugging Face Hub after export")] = False,
+    private: Annotated[bool, typer.Option(help="With --push: make the Hub dataset private")] = True,
+    dataset_license: Annotated[
+        str, typer.Option("--license", help="With --push: license of YOUR data, e.g. apache-2.0")
+    ] = "other",
 ) -> None:
     """Convert a recording into a LeRobot v3 dataset (requires the 'lerobot' extra)."""
+    if push and repo_id.startswith("local/"):
+        typer.echo("error: --push needs a real --repo-id, e.g. your-hf-name/my-robot-data", err=True)
+        raise typer.Exit(code=2)
     if out.exists():
         typer.echo(f"error: {out} already exists", err=True)
         raise typer.Exit(code=2)
@@ -84,6 +92,14 @@ def convert(
     export_lerobot(result.episode, repo_id=repo_id, root=out, fps=round(fps), task=task, robot_type=robot.robot_type)
     result.report.write(out)  # the quality report travels with the dataset
     typer.echo(f"\nexported {len(result.episode.frames)} frames to {out}")
+
+    if push:
+        from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+        LeRobotDataset(repo_id, root=out).push_to_hub(
+            private=private, license=dataset_license, tags=["robolake", "ros2", "mcap"]
+        )
+        typer.echo(f"pushed to https://huggingface.co/datasets/{repo_id}")
 
 
 @app.command(name="simulate")
