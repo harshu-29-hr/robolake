@@ -20,3 +20,10 @@ Known limitation: `idle_start` uses a fixed 0.001 rad threshold, so realistic en
 
 ## ROBOTIS recording: `robolake validate` result
 ⚠️ WARN, 23 of 31 checks passed. New with `frame_gaps`: the arm commands (expected 200 Hz) had ~43% irregular gaps (longest 25 ms), because they only have the bursty recorder clock. The head camera's 101 ms gap seen in Step 1B did **not** appear on the sensor clock, so it happened in transport and recording, not at capture.
+
+## Publishing
+- `robolake convert --push` uploads to the Hub; **private by default**, license `other` unless the user declares one.
+- Public demo dataset (simulated, Apache-2.0): https://huggingface.co/datasets/Harshith29hr/robolake-sim-demo
+- Showcase Space: https://huggingface.co/spaces/Harshith29hr/robolake
+- Gradio Spaces now require a paid Hugging Face plan, so the public Space is a static showcase page. The interactive app (`space/app.py`) runs locally with `uv run --extra demo python space/app.py`, and can be deployed as-is if the account is upgraded later.
+- Spaces render pages inside an iframe, and huggingface.co and github.com refuse to load inside frames, so the showcase's external links open in a new tab (`target="_blank"`).

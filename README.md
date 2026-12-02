@@ -1,5 +1,8 @@
 # robolake
 
+[![Showcase](https://img.shields.io/badge/🤗%20Space-showcase-blue)](https://huggingface.co/spaces/Harshith29hr/robolake)
+[![Dataset](https://img.shields.io/badge/🤗%20Dataset-robolake--sim--demo-yellow)](https://huggingface.co/datasets/Harshith29hr/robolake-sim-demo)
+
 **Open-source pipelines to ingest, time-align, validate and serve multimodal robot data for training and fleet operations.**
 
 > 🚧 Under active development
@@ -48,7 +51,7 @@ For your own robot, run `robolake inspect` on a recording and write a topic-map 
 - [x] Time-alignment engine
 - [x] Validation and quality reports
 - [x] Storage and LeRobot export
-- [x] CLI, API and Hugging Face Space demo
+- [x] CLI, API and Hugging Face Space demo  (CLI ✅ · showcase Space ✅ · REST API later)
 - [ ] Streaming fleet ingestion
 - [ ] PyPI release and docs
 
