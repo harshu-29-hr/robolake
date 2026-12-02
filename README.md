@@ -20,7 +20,7 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 - **Validate** episodes with robot-specific quality checks: duplicates, missing timestamps, dropped frames, coverage, camera staleness, NaN values, idle time *(joint limits and action-lag checks planned)*
 - **Store** clean telemetry as compressed Parquet *(Apache Iceberg + DuckDB fleet store planned)*
 - **Export** training-ready LeRobot v3 datasets and publish them to the Hugging Face Hub
-- **Serve** through a CLI (`inspect`, `validate`, `convert`, `simulate`) and a local demo app *(REST API planned)*
+- **Serve** through a CLI (`inspect`, `validate`, `convert`, `simulate`, `init-config`) and a local demo app *(REST API planned)*
 
 ## Quickstart
 
@@ -28,6 +28,7 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 pip install robolake            # or: uv tool install robolake
 robolake simulate demo.mcap
 robolake inspect demo.mcap
+robolake validate demo.mcap     # no config needed: streams are auto-detected
 ```
 
 To convert to LeRobot datasets: `pip install "robolake[lerobot]"`.
@@ -55,7 +56,7 @@ uv run robolake convert data/raw/sim/demo.mcap -c examples/configs/sim_arm.yaml 
 uv run --extra demo python space/app.py
 ```
 
-For your own robot, run `robolake inspect` on a recording and write a topic-map config like [`examples/configs/robotis_ai_worker.yaml`](https://github.com/harshu-29-hr/robolake/blob/main/examples/configs/robotis_ai_worker.yaml).
+For your own robot, just run `robolake validate your_recording.mcap`. robolake works out which topics are cameras, joint states and commands from their message types and topic names, and lists anything it skipped. To review or adjust that guess, save it with `robolake init-config your_recording.mcap -o robot.yaml`, edit it, and pass it back with `-c robot.yaml` (example: [`robotis_ai_worker.yaml`](https://github.com/harshu-29-hr/robolake/blob/main/examples/configs/robotis_ai_worker.yaml)).
 
 ## Roadmap
 
