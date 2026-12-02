@@ -2,6 +2,7 @@
 
 [![Showcase](https://img.shields.io/badge/🤗%20Space-showcase-blue)](https://huggingface.co/spaces/Harshith29hr/robolake)
 [![Dataset](https://img.shields.io/badge/🤗%20Dataset-robolake--sim--demo-yellow)](https://huggingface.co/datasets/Harshith29hr/robolake-sim-demo)
+[![CI](https://github.com/harshu-29-hr/robolake/actions/workflows/ci.yml/badge.svg)](https://github.com/harshu-29-hr/robolake/actions/workflows/ci.yml)
 
 **Open-source pipelines to ingest, time-align, validate and serve multimodal robot data for training and fleet operations.**
 
