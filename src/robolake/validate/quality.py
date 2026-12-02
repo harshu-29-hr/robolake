@@ -148,14 +148,17 @@ def _frame_gaps(spec: StreamSpec, ingest: IngestResult, t: Thresholds) -> CheckR
     table = ingest.cameras if spec.role is Role.CAMERA else ingest.numeric
     times = pl.from_arrow(table.select(["stream", "t_ns"])).filter(pl.col("stream") == spec.name)["t_ns"].sort()
     gaps_ms = (times.diff().drop_nulls() / 1e6).to_list()
-    limit_ms = t.gap_factor * 1000 / spec.nominal_hz
+    period_ms = 1000 / spec.nominal_hz
+    limit_ms = t.gap_factor * period_ms
     late = [g for g in gaps_ms if g > limit_ms]
     ratio = len(late) / len(gaps_ms) if gaps_ms else 0.0
     longest = max(gaps_ms, default=0.0)
+    # A gap of ~2 periods means one message is missing; a gap of 1.5 periods is only late.
+    missing = sum(max(0, int(g / period_ms + 0.25) - 1) for g in gaps_ms)
     status = _grade(ratio, t.warn_gap_ratio)
     message = (
         f"{len(late)} of {len(gaps_ms)} gaps ({ratio:.2%}) > {limit_ms:.1f} ms "
-        f"(expected {spec.nominal_hz:g} Hz); longest {longest:.1f} ms"
+        f"(expected {spec.nominal_hz:g} Hz); ~{missing} missing; longest {longest:.1f} ms"
     )
     return CheckResult("frame_gaps", spec.name, status, ratio, message)
 

@@ -1,4 +1,4 @@
-"""Read a ROS 2 MCAP log into robolake's canonical tables."""
+"""Read a ROS 2 or Protobuf MCAP recording into robolake's canonical tables."""
 
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -8,12 +8,18 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 from mcap.reader import make_reader
-from mcap_ros2.decoder import DecoderFactory
+from mcap_protobuf.decoder import DecoderFactory as ProtobufDecoderFactory
+from mcap_ros2.decoder import DecoderFactory as Ros2DecoderFactory
 
 from robolake.schema import CAMERA_FRAMES, NUMERIC_SAMPLES, RobotConfig, Role
 
 ECHO_WINDOW_NS = 1_000_000  # 1 ms, see is_echo()
+SUPPORTED_ENCODINGS = ("cdr", "protobuf")  # ROS 2 and Protobuf (e.g. Foxglove schemas)
 
+
+def decoders() -> list:
+    """Message decoders for every supported encoding; MCAP picks the right one per channel."""
+    return [Ros2DecoderFactory(), ProtobufDecoderFactory()]
 
 @dataclass
 class IngestResult:
@@ -42,7 +48,7 @@ def read_mcap(path: str | Path, config: RobotConfig, episode_id: str | None = No
     last_unstamped: dict[str, tuple[int, bytes]] = {}  # stream -> (log_time, payload) of the last kept message
 
     with open(path, "rb") as f:
-        reader = make_reader(f, decoder_factories=[DecoderFactory()])
+        reader = make_reader(f, decoder_factories=decoders())
         for _schema, channel, message, ros_msg in reader.iter_decoded_messages(topics=list(by_topic)):
             spec = by_topic[channel.topic]
             messages_read[spec.name] += 1
@@ -109,11 +115,15 @@ def is_echo(previous: tuple[int, bytes] | None, message: Any) -> bool:
     )
 
 
-def _stamp_ns(ros_msg: Any) -> int | None:
-    header = getattr(ros_msg, "header", None)
-    if header is None:
-        return None
-    return header.stamp.sec * 1_000_000_000 + header.stamp.nanosec
+def _stamp_ns(msg: Any) -> int | None:
+    """Sensor time: ROS 2 'header.stamp' (sec/nanosec) or a Protobuf 'timestamp' (seconds/nanos)."""
+    header = getattr(msg, "header", None)
+    if header is not None:
+        return header.stamp.sec * 1_000_000_000 + header.stamp.nanosec
+    stamp = getattr(msg, "timestamp", None)
+    if stamp is not None and hasattr(stamp, "seconds"):
+        return stamp.seconds * 1_000_000_000 + stamp.nanos
+    return None
 
 
 def _resolve(msg: Any, field_path: str | None) -> Any:

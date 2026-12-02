@@ -90,3 +90,20 @@ def test_yaml_round_trip(tmp_path):
     path = tmp_path / "robot.yaml"
     path.write_text(to_yaml(config))
     assert RobotConfig.from_yaml(path) == config
+
+
+def test_protobuf_recording_like_abc130k(abc_like):
+    """Foxglove/Protobuf messages: RobotState arms, GripperState, CompressedVideo cameras."""
+    from robolake.pipeline import run_pipeline
+
+    suggestion = suggest_config(abc_like)
+    r = roles(suggestion.config)
+    assert r["/left-arm-state"] == "state" and r["/right-arm-state"] == "other"
+    assert r["/left-arm-action"] == "action" and r["/left-ee-state"] == "other"
+    assert r["/top-camera"] == "camera"
+    assert "not supported" in suggestion.skipped["/instruction"]
+    assert "json encoding" in suggestion.skipped["/left-arm-state.plot"]
+
+    result = run_pipeline(abc_like, suggestion.config, build=False)
+    assert result.report.status == "pass"
+    assert result.fps == 30 and result.ingest.stamp_fallbacks == {}  # Protobuf 'timestamp' is the sensor clock

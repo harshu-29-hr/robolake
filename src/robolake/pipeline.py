@@ -29,6 +29,7 @@ def run_pipeline(
     thresholds: Thresholds | None = None,
     build: bool = True,
     trim_idle: bool = True,
+    episode_id: str | None = None,
 ) -> PipelineResult:
     """Read, align and validate one recording; optionally build the LeRobot episode.
 
@@ -42,7 +43,7 @@ def run_pipeline(
         ref = next((s for s in config.streams if s.name == reference), None)
         fps = ref.nominal_hz if ref and ref.nominal_hz else 15.0
 
-    ingest = read_mcap(mcap_path, config)
+    ingest = read_mcap(mcap_path, config, episode_id=episode_id)
     aligned = align(ingest, config, fps=fps, tolerance_ms=tolerance_ms, reference=reference)
     report = validate(ingest, aligned, config, thresholds)
     episode = build_episode(ingest, aligned, config, trim_idle=trim_idle) if build else None

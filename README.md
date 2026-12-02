@@ -15,12 +15,13 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 
 ## What it does
 
-- **Ingest** ROS 2 / MCAP recordings: filters topics, de-duplicates messages, uses sensor timestamps *(HDF5 and LeRobot readers planned)*
+- **Ingest** ROS 2 and Protobuf (Foxglove) MCAP recordings: filters topics, de-duplicates messages, uses sensor timestamps *(HDF5 and LeRobot readers planned)*
 - **Time-align** multi-rate streams onto one timeline, with no future-data leakage
 - **Validate** episodes with robot-specific quality checks: duplicates, missing timestamps, dropped frames, coverage, camera staleness, NaN values, idle time *(joint limits and action-lag checks planned)*
 - **Store** clean telemetry as compressed Parquet *(Apache Iceberg + DuckDB fleet store planned)*
 - **Export** training-ready LeRobot v3 datasets and publish them to the Hugging Face Hub
-- **Serve** through a CLI (`inspect`, `validate`, `convert`, `simulate`, `init-config`) and a local demo app *(REST API planned)*
+- **Check public datasets on Hugging Face** without downloading them all: `peek` reads only each file's summary; `scan` validates a sample of episodes and writes one dataset report
+- **Serve** through a CLI (`inspect`, `validate`, `convert`, `peek`, `scan`, `simulate`, `init-config`) and a local demo app *(REST API planned)*
 
 ## Quickstart
 
@@ -29,6 +30,14 @@ pip install robolake            # or: uv tool install robolake
 robolake simulate demo.mcap
 robolake inspect demo.mcap
 robolake validate demo.mcap     # no config needed: streams are auto-detected
+Check a public robot dataset on Hugging Face:
+
+```bash
+robolake peek Voxel51/ABC-130k                       # what's inside: reads ~300 KB per episode
+robolake scan Voxel51/ABC-130k -n 10 --max-file-mb 100 --report-dir report   # validate a sample
+```
+
+Example output: [ABC-130k dataset report](docs/reports/abc130k/dataset_report.md).
 ```
 
 To convert to LeRobot datasets: `pip install "robolake[lerobot]"`.
@@ -69,6 +78,8 @@ For your own robot, just run `robolake validate your_recording.mcap`. robolake w
 - [x] Storage and LeRobot export
 - [x] CLI and Hugging Face showcase (REST API planned)
 - [x] CI and PyPI release
+- [x] Remote checks of public Hugging Face datasets (`peek`, `scan`)
+- [ ] Public website: paste a dataset URL or upload a recording
 - [ ] Streaming fleet ingestion
 
 ## License

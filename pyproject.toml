@@ -20,6 +20,7 @@ classifiers = [
 dependencies = [
     "huggingface-hub>=1.0",
     "mcap>=1.6.0",
+    "mcap-protobuf-support>=0.6",
     "mcap-ros2-support>=0.6.0",
     "numpy>=2.0,<3",
     "pillow>=10.1",

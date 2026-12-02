@@ -1,11 +1,12 @@
 """Draft a robot config automatically by looking at a recording's topics.
 
 Rules are deliberately simple and explainable:
-- sensor_msgs/CompressedImage            -> camera
-- trajectory_msgs/JointTrajectory        -> action  (points.0.positions)
-- sensor_msgs/JointState                 -> state or action, by topic name; grippers and torques -> other
-- std_msgs/Float32/64MultiArray          -> other   (data)
-Everything else is skipped and reported, never guessed.
+- CompressedImage / CompressedVideo      -> camera  (ROS 2 or Foxglove)
+- JointTrajectory                        -> action  (points.0.positions)
+- JointState / RobotState                -> state or action, by topic name; grippers and torques -> other
+- GripperState                           -> other   (position)
+- Float32/64MultiArray                   -> other   (data)
+Both ROS 2 (CDR) and Protobuf messages are read. Everything else is skipped and reported, never guessed.
 """
 
 import re
@@ -14,9 +15,13 @@ from pathlib import Path
 
 import yaml
 from mcap.reader import make_reader
-from mcap_ros2.decoder import DecoderFactory
 
-from robolake.ingest.mcap_reader import _stamp_ns, is_echo
+from robolake.ingest.mcap_reader import (
+    SUPPORTED_ENCODINGS,
+    _stamp_ns,
+    decoders,
+    is_echo,
+)
 from robolake.schema import RobotConfig, Role, StreamSpec
 
 ACTION_WORDS = ("command", "cmd", "desired", "target", "goal", "leader", "action", "reference", "setpoint")
@@ -49,6 +54,8 @@ def suggest_config(path: str | Path, robot_type: str = "auto", sample_seconds: f
         kind = _kind(channel.topic, schema)
         if count == 0:
             skipped[channel.topic] = "no messages"
+        elif channel.message_encoding not in SUPPORTED_ENCODINGS:
+            skipped[channel.topic] = f"{channel.message_encoding} encoding is not supported yet"
         elif kind == "depth":
             skipped[channel.topic] = "depth images are not supported yet"
         elif kind is None:
@@ -76,6 +83,9 @@ def suggest_config(path: str | Path, robot_type: str = "auto", sample_seconds: f
         elif kind == "array":
             specs.append(StreamSpec(name=_unique(f"other.{_slug(topic)}", used), role=Role.OTHER, topic=topic,
                                     msg_field="data", nominal_hz=_round_hz(hz)))
+        elif kind == "gripper":
+            specs.append(StreamSpec(name=_unique(f"other.{_slug(topic)}", used), role=Role.OTHER, topic=topic,
+                                    msg_field="position", names=names, nominal_hz=_round_hz(hz)))
         else:  # joint state
             role, msg_field, unit = _joint_state_role(topic)
             prefix = {"state": "observation.state", "action": "action", "other": "other"}[role.value]
@@ -86,22 +96,45 @@ def suggest_config(path: str | Path, robot_type: str = "auto", sample_seconds: f
     specs = _simplify_names(specs)
     return Suggestion(config=RobotConfig(robot_type=robot_type, streams=specs), skipped=skipped)
 
+def with_measured_rates(config: RobotConfig, path: str | Path, sample_seconds: float = 5.0) -> RobotConfig:
+    """The same streams, with each stream's rate measured in this recording (recordings can differ)."""
+    path = Path(path)
+    with open(path, "rb") as f:
+        summary = make_reader(f).get_summary()
+    stats = summary.statistics
+    topics = [s.topic for s in config.streams]
+    observed = _observe(path, topics, stats.message_start_time, sample_seconds)
+    duration_s = max((stats.message_end_time - stats.message_start_time) / 1e9, 1e-9)
+    counts = {c.topic: stats.channel_message_counts.get(i, 0) for i, c in summary.channels.items()}
+    streams = []
+    for spec in config.streams:
+        hz = observed.get(spec.topic, {}).get("hz") or counts.get(spec.topic, 0) / duration_s
+        streams.append(spec.model_copy(update={"nominal_hz": _round_hz(hz)}) if hz else spec)
+    return config.model_copy(update={"streams": streams})
 
 def to_yaml(config: RobotConfig) -> str:
     data = config.model_dump(mode="json", exclude_none=True)
     return yaml.safe_dump(data, sort_keys=False, width=120)
 
 
+KINDS = {  # last part of the message type name -> kind
+    "CompressedImage": "camera",
+    "CompressedVideo": "camera",
+    "JointTrajectory": "trajectory",
+    "JointState": "joint_state",
+    "RobotState": "joint_state",
+    "GripperState": "gripper",
+    "Float64MultiArray": "array",
+    "Float32MultiArray": "array",
+}
+
+
 def _kind(topic: str, schema: str) -> str | None:
-    if schema.endswith("CompressedImage"):
-        return "depth" if "compresseddepth" in topic.lower() else "camera"
-    if schema.endswith("JointTrajectory"):
-        return "trajectory"
-    if schema.endswith("JointState"):
-        return "joint_state"
-    if schema.endswith(("Float64MultiArray", "Float32MultiArray")):
-        return "array"
-    return None
+    """Kind of stream from its message type, e.g. 'sensor_msgs/msg/JointState' or 'foxglove.CompressedVideo'."""
+    kind = KINDS.get(re.split(r"[/.]", schema)[-1])
+    if kind == "camera" and "depth" in topic.lower():
+        return "depth"
+    return kind
 
 
 def _joint_state_role(topic: str) -> tuple[Role, str, str | None]:
@@ -121,7 +154,7 @@ def _pick_one_state(specs: list[StreamSpec]) -> list[StreamSpec]:
     if not states:
         joints = [s for s in specs if s.role in (Role.OTHER, Role.ACTION) and s.msg_field == "position"]
         if not joints:
-            raise ValueError("no joint data found (JointState or JointTrajectory topics); cannot auto-configure")
+            raise ValueError("no robot joint data found (JointState, RobotState or JointTrajectory topics)")
         specs = [s.model_copy(update={"role": Role.STATE, "unit": s.unit or "rad"}) if s is joints[0] else s
                  for s in specs]
         states = [s for s in specs if s.role is Role.STATE]
@@ -156,7 +189,7 @@ def _observe(path: Path, topics: list[str], start_ns: int, seconds: float) -> di
     names: dict[str, list[str]] = {}
     end_ns = start_ns + int(seconds * 1e9)
     with open(path, "rb") as f:
-        reader = make_reader(f, decoder_factories=[DecoderFactory()])
+        reader = make_reader(f, decoder_factories=decoders())
         for _s, channel, message, msg in reader.iter_decoded_messages(topics=topics, ending_before=end_ns):
             topic = channel.topic
             stamp = _stamp_ns(msg)

@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,6 +15,7 @@ from robolake.remote import (
     parse_dataset_ref,
     remote_summary,
     sample_episodes,
+    short_names,
 )
 from robolake.sim import SimConfig, simulate
 
@@ -23,6 +25,7 @@ class FakeHub:
 
     def __init__(self, root: Path, *, license_tag="license:apache-2.0", private=False, gated=False):
         self.root = root
+        self.downloaded: list[Path] = []
         self.dataset_info = SimpleNamespace(tags=[license_tag] if license_tag else [], private=private, gated=gated,
                                             card_data=None)
 
@@ -37,6 +40,12 @@ class FakeHub:
 
     def open(self, ref: DatasetRef, path: str):
         return open(self.root / path, "rb")
+
+    def download(self, ref: DatasetRef, path: str, dest_dir: Path) -> Path:
+        local = dest_dir / path
+        local.parent.mkdir(parents=True, exist_ok=True)
+        self.downloaded.append(local)
+        return Path(shutil.copy(self.root / path, local))
 
 
 @pytest.fixture(scope="module")
@@ -103,10 +112,17 @@ def test_sampling_spreads_across_the_dataset_within_budget():
     assert len(small.chosen) == 3 and len(small.skipped) == 7
 
 
-def test_oversized_files_are_skipped():
+def test_oversized_files_are_left_out_before_picking():
     sample = sample_episodes([RemoteFile("big.mcap", 5_000), RemoteFile("ok.mcap", 10)], 5, max_file_bytes=1_000)
-    assert [e.path for e in sample.chosen] == ["ok.mcap"] and "big.mcap" in sample.skipped
+    assert [e.path for e in sample.chosen] == ["ok.mcap"] and sample.too_large == 1
 
+
+def test_large_episodes_do_not_shrink_the_sample():
+    """Every other episode is too large: the 6 picks still come from the ones that fit, spread across them."""
+    episodes = [RemoteFile(f"ep_{i:02d}.mcap", 500 if i % 2 else 10) for i in range(40)]
+    sample = sample_episodes(episodes, 6, max_file_bytes=100)
+    assert len(sample.chosen) == 6 and sample.too_large == 20
+    assert sample.chosen[0].path == "ep_00.mcap" and sample.chosen[-1].path == "ep_38.mcap"
 
 def test_summary_reads_only_the_end_of_the_file(hub_root):
     hub = FakeHub(hub_root)
@@ -131,14 +147,70 @@ def test_peek_refuses_closed_dataset(hub_root, monkeypatch):
     assert result.exit_code == 2 and "gated" in result.output
 
 
-
 def test_short_names_keep_what_tells_episodes_apart():
-    from robolake.cli import _short_names
-
     kitchen = "data/val/clear_the_kitchen_counter/episode_9b2f49d7-515a-44b4-8c96-23715a796b09/episode.fo.mcap"
     umbrella = "data/val/open_the_umbrella/episode_ebcbf9d1-d42b-4ef1-b3be-cad29b11edf8/episode.fo.mcap"
-    names = _short_names([kitchen, umbrella])
+    names = short_names([kitchen, umbrella])
     assert names[kitchen].startswith("clear_the_kitchen_counter/")
     assert names[umbrella].startswith("open_the_umbrella/")
     assert all(len(n) <= 44 for n in names.values())
-    assert _short_names(["a/ep_1.mcap"]) == {"a/ep_1.mcap": "a/ep_1.mcap"}
+    assert short_names(["a/ep_1.mcap"]) == {"a/ep_1.mcap": "a/ep_1.mcap"}
+
+
+# --- scan: download a sample, validate each episode, report on the whole --------------------------------------
+
+TASKS = ["clear_the_counter", "fold_the_towel", "open_the_umbrella", "stack_the_cups", "wrap_the_cables", "zip_the_bag"]
+
+
+@pytest.fixture(scope="module")
+def abc_hub_root(tmp_path_factory) -> Path:
+    """A Protobuf dataset laid out like Voxel51/ABC-130k.
+
+    Like the real one, the first episode records its arms at a different rate (100 Hz, the rest 50 Hz).
+    One episode dropped camera frames, and one file is corrupt.
+    """    
+    from conftest import write_abc_like
+
+    root = tmp_path_factory.mktemp("abc_hub")
+    for i, task in enumerate(TASKS):
+        path = root / "data" / "val" / task / f"episode_{i:04d}" / "episode.fo.mcap"
+        write_abc_like(path, seconds=2, seed=i, dropped_frames=(20, 21) if task == "fold_the_towel" else (),
+                       arm_hz=100 if i == 0 else 50)
+    corrupt = root / "data" / "val" / "zz_corrupt" / "episode_9999" / "episode.fo.mcap"
+    corrupt.parent.mkdir(parents=True)
+    corrupt.write_bytes(b"not an mcap file")
+    return root
+
+
+def test_scan_validates_each_sampled_episode(abc_hub_root):
+    from robolake.scan import scan_dataset
+
+    hub = FakeHub(abc_hub_root)
+    report = scan_dataset("owner/abc", n=7, hub=hub)
+    assert len(report.outcomes) == 7 and report.episodes_total == 7
+    by_task = {o.name.split("/")[0]: o for o in report.outcomes}
+    assert by_task["clear_the_counter"].status == "pass" and by_task["clear_the_counter"].frames > 50
+    assert by_task["fold_the_towel"].status == "warn"  # the dropped camera frames
+    assert by_task["zz_corrupt"].error is not None  # unreadable, but the scan carried on
+    assert report.status == "fail"
+    assert ("frame_gaps", "observation.images.left_wrist_camera", 1, 0) in report.problem_counts()
+    assert len(report.problem_counts()) == 3  # only the 3 cameras of the episode with dropped frames: no false alarms
+    assert report.rate_differences()["observation.state"] == {50.0: 5, 100.0: 1}
+    assert all(not p.exists() for p in hub.downloaded)  # every episode was deleted after validation
+
+
+def test_scan_respects_the_size_limits(abc_hub_root):
+    from robolake.scan import scan_dataset
+
+    with pytest.raises(RemoteAccessError, match="size limits"):
+        scan_dataset("owner/abc", hub=FakeHub(abc_hub_root), max_file_bytes=10)
+
+
+def test_scan_command_writes_a_dataset_report(abc_hub_root, tmp_path, monkeypatch):
+    monkeypatch.setattr(remote, "HubSource", lambda: FakeHub(abc_hub_root))
+    result = CliRunner().invoke(app, ["scan", "owner/abc", "-n", "3", "--report-dir", str(tmp_path / "report")])
+    assert result.exit_code == 1, result.output  # the last episode is the corrupt one: the dataset fails
+    assert "[3/3]" in result.output and "could not read" in result.output
+    markdown = (tmp_path / "report" / "dataset_report.md").read_text()
+    assert "3 of 7 episodes sampled" in markdown and "## Streams checked" in markdown
+    assert "## Recording rates that differ between episodes" in markdown  # 100 Hz first episode vs 50 Hz

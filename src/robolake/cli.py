@@ -1,13 +1,14 @@
 """robolake command-line interface."""
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, NoReturn
 
 import typer
 from mcap.reader import make_reader
 
 from robolake.autoconfig import suggest_config, to_yaml
 from robolake.pipeline import run_pipeline
+from robolake.remote import format_size as _size
 from robolake.schema import RobotConfig
 from robolake.sim import SimConfig, simulate
 from robolake.validate.quality import ICON, Status
@@ -120,6 +121,7 @@ def convert(
         )
         typer.echo(f"pushed to https://huggingface.co/datasets/{repo_id}")
 
+
 @app.command()
 def peek(
     dataset: Annotated[str, typer.Argument(help="Hugging Face dataset: owner/name or its huggingface.co URL")],
@@ -135,8 +137,7 @@ def peek(
     try:
         ds = remote.open_dataset(dataset, hub, allow_any_license=any_license)
     except (remote.RemoteAccessError, ValueError) as e:
-        typer.echo(f"error: {e}", err=True)
-        raise typer.Exit(code=2) from e
+        _hub_error(e)
 
     sample = remote.sample_episodes(ds.episodes, episodes)
     where = f"{ds.ref.repo_id}/{ds.ref.subfolder}".rstrip("/")
@@ -144,7 +145,7 @@ def peek(
     typer.echo(f"{len(ds.episodes)} MCAP episodes, {_size(ds.total_bytes)} in total; sampled {len(sample.chosen)}\n")
     typer.echo(f"{'episode':44s} {'size':>9s} {'duration':>9s} {'topics':>6s} {'messages':>9s} {'fetched':>9s}")
 
-    names = _short_names([e.path for e in sample.chosen])
+    names = remote.short_names([e.path for e in sample.chosen])
     fetched = 0
     for episode in sample.chosen:
         name = names[episode.path]
@@ -161,6 +162,60 @@ def peek(
         typer.echo(f"  skipped {path}: {reason}")
     typer.echo(f"\nread {_size(fetched)} of {_size(sample.total_bytes)} with range requests; nothing was downloaded")
 
+
+@app.command()
+def scan(
+    dataset: Annotated[str, typer.Argument(help="Hugging Face dataset: owner/name or its huggingface.co URL")],
+    episodes: Annotated[int, typer.Option("--episodes", "-n", help="How many episodes to sample")] = 10,
+    max_mb: Annotated[float, typer.Option(help="Download budget for the whole sample, in MB")] = 1000,
+    max_file_mb: Annotated[float, typer.Option(help="Skip episodes larger than this, in MB")] = 300,
+    config: ConfigOpt = None,
+    report_dir: Annotated[Path | None, typer.Option(help="Write dataset_report.json and .md here")] = None,
+    any_license: Annotated[
+        bool, typer.Option(help="Also read datasets without an open license (for personal inspection only)")
+    ] = False,
+) -> None:
+    """Validate a sample of a public Hugging Face dataset: download a few episodes, check each, report on the whole."""
+    from robolake import remote
+    from robolake.scan import scan_dataset
+
+    def started(i: int, total: int, name: str, episode: remote.RemoteFile) -> None:
+        typer.echo(f"[{i}/{total}] {name:44s} {_size(episode.size):>9s}  ", nl=False)
+
+    def done(o) -> None:
+        if o.error:
+            typer.echo(f"❌ could not read: {o.error}")
+        else:
+            issues = f"{len(o.problems)} issue(s)" if o.problems else "no issues"
+            typer.echo(f"{ICON[o.status]} {o.status.upper():4s} {o.duration_s:6.1f}s  {issues}  ({o.download_s:.0f}s download)")
+
+    robot = RobotConfig.from_yaml(config) if config else None
+    try:
+        report = scan_dataset(
+            dataset, n=episodes, max_bytes=int(max_mb * 1e6), max_file_bytes=int(max_file_mb * 1e6), config=robot,
+            hub=remote.HubSource(), allow_any_license=any_license, on_start=started, on_done=done,
+        )
+    except (remote.RemoteAccessError, ValueError) as e:
+        _hub_error(e)
+
+    typer.echo(f"\n{report.dataset}: {ICON[report.status]} {report.status.upper()}  "
+               f"({len(report.outcomes)} of {report.episodes_total} episodes, {_size(report.bytes_downloaded)} "
+               "downloaded and deleted)")
+    for check, stream, warned, failed in report.problem_counts()[:10]:
+        typer.echo(f"  {check:17s} {stream:36s} warned in {warned}, failed in {failed}")
+    for name, rates in report.rate_differences().items():
+        typer.echo(f"  rate differs    {name:36s} " + ", ".join(f"{hz:g} Hz in {n}" for hz, n in rates.items()))
+    if report.too_large:
+        typer.echo(f"  left out {report.too_large} episodes larger than {max_file_mb:g} MB")
+    for path, reason in report.not_sampled.items():
+        typer.echo(f"  not sampled {path}: {reason}")
+    if report_dir:
+        paths = report.write(report_dir)
+        typer.echo(f"\nreport written to {paths['markdown']}")
+    if report.status is Status.FAIL:
+        raise typer.Exit(code=1)
+
+
 @app.command(name="simulate")
 def simulate_cmd(
     out: Annotated[Path, typer.Argument(help="Path of the .mcap file to write")],
@@ -171,21 +226,15 @@ def simulate_cmd(
     path = simulate(out, SimConfig(seconds=seconds, seed=seed))
     typer.echo(f"wrote {path} ({path.stat().st_size / 1e6:.2f} MB)")
 
-def _short_names(paths: list[str], width: int = 44) -> dict[str, str]:
-    """Drop the folders and file name that all paths share, keep what tells episodes apart, fit it to width."""
-    parts = [p.split("/") for p in paths]
-    if len(parts) > 1:
-        while all(len(p) > 1 for p in parts) and len({p[0] for p in parts}) == 1:
-            parts = [p[1:] for p in parts]
-        while all(len(p) > 1 for p in parts) and len({p[-1] for p in parts}) == 1:
-            parts = [p[:-1] for p in parts]
-    names = ["/".join(p) for p in parts]
-    return {path: name if len(name) <= width else name[: width - 1] + "…" for path, name in zip(paths, names)}
 
-def _size(n: int) -> str:
-    if n < 1e6:
-        return f"{n / 1e3:.0f} KB"
-    return f"{n / 1e6:.1f} MB" if n < 1e9 else f"{n / 1e9:.2f} GB"
+def _hub_error(e: Exception) -> NoReturn:
+    from robolake import remote
+
+    typer.echo(f"error: {e}", err=True)
+    if isinstance(e, remote.LicenseError):
+        typer.echo("(to look at it for your own use only, add --any-license)", err=True)
+    raise typer.Exit(code=2) from e
+
 
 def _load_config(mcap: Path, config: Path | None) -> RobotConfig:
     if config is not None:

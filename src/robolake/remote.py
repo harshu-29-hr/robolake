@@ -9,6 +9,7 @@
 import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, BinaryIO, Protocol
 
 from mcap.reader import make_reader
@@ -62,6 +63,7 @@ class Hub(Protocol):
     """What robolake needs from the Hub. Tests swap in a fake that reads local files."""
 
     def info(self, ref: DatasetRef) -> Any: ...
+    def download(self, ref: DatasetRef, path: str, dest_dir: Path) -> Path: ...
     def list_files(self, ref: DatasetRef) -> Iterable[RemoteFile]: ...
     def open(self, ref: DatasetRef, path: str) -> BinaryIO: ...
 
@@ -71,7 +73,9 @@ class HubSource:
 
     def __init__(self) -> None:
         from huggingface_hub import HfApi, HfFileSystem
+        from huggingface_hub.utils import logging as hub_logging
 
+        hub_logging.set_verbosity_error()  # anonymous on purpose: the Hub's "set a token" tip doesn't apply
         self.api = HfApi(token=False)
         self.fs = HfFileSystem(token=False)
 
@@ -105,6 +109,14 @@ class HubSource:
     def open(self, ref: DatasetRef, path: str) -> BinaryIO:
         return self.fs.open(f"datasets/{ref.repo_id}/{path}", "rb", block_size=RANGE_BLOCK, revision=ref.revision)
 
+    def download(self, ref: DatasetRef, path: str, dest_dir: Path) -> Path:
+        from huggingface_hub import hf_hub_download
+        from huggingface_hub.utils import disable_progress_bars
+
+        disable_progress_bars()  # robolake prints its own progress
+        local = hf_hub_download(ref.repo_id, path, repo_type="dataset", revision=ref.revision, local_dir=dest_dir,
+                                token=False)
+        return Path(local)
 
 def parse_dataset_ref(text: str) -> DatasetRef:
     """Accept 'owner/name', 'hf://datasets/owner/name', or a browser URL (including /tree/<rev>/<folder>)."""
@@ -164,7 +176,8 @@ def dataset_license(info: Any) -> str | None:
 @dataclass
 class Sample:
     chosen: list[RemoteFile]
-    skipped: dict[str, str]  # path -> reason
+    skipped: dict[str, str]  # path -> reason (picked, but over the total budget)
+    too_large: int = 0  # episodes left out because they are larger than max_file_bytes
 
     @property
     def total_bytes(self) -> int:
@@ -176,11 +189,13 @@ def sample_episodes(
 ) -> Sample:
     """Pick up to n episodes spread evenly across the dataset (first, last and in between).
 
-    Optional limits for downloads: max_file_bytes per episode, max_bytes in total.
+    Optional limits for downloads: episodes larger than max_file_bytes are left out before picking,
+    so the picks are spread over the episodes that fit; max_bytes caps the total.
     """
     if n < 1:
         raise ValueError("n must be at least 1")
-    count = len(episodes)
+    fitting = [e for e in episodes if max_file_bytes is None or e.size <= max_file_bytes]
+    count = len(fitting)
     if count <= n:
         picks = list(range(count))
     elif n == 1:
@@ -192,16 +207,30 @@ def sample_episodes(
     skipped: dict[str, str] = {}
     used = 0
     for i in picks:
-        episode = episodes[i]
-        if max_file_bytes is not None and episode.size > max_file_bytes:
-            skipped[episode.path] = f"larger than {max_file_bytes / 1e6:.0f} MB"
-        elif max_bytes is not None and used + episode.size > max_bytes:
+        episode = fitting[i]
+        if max_bytes is not None and used + episode.size > max_bytes:
             skipped[episode.path] = f"over the {max_bytes / 1e6:.0f} MB budget"
         else:
             chosen.append(episode)
             used += episode.size
-    return Sample(chosen, skipped)
+    return Sample(chosen, skipped, too_large=len(episodes) - count)
 
+def format_size(n: int) -> str:
+    if n < 1e6:
+        return f"{n / 1e3:.0f} KB"
+    return f"{n / 1e6:.1f} MB" if n < 1e9 else f"{n / 1e9:.2f} GB"
+
+
+def short_names(paths: list[str], width: int = 44) -> dict[str, str]:
+    """Drop the folders and file name that all paths share, keep what tells episodes apart, fit it to width."""
+    parts = [p.split("/") for p in paths]
+    if len(parts) > 1:
+        while all(len(p) > 1 for p in parts) and len({p[0] for p in parts}) == 1:
+            parts = [p[1:] for p in parts]
+        while all(len(p) > 1 for p in parts) and len({p[-1] for p in parts}) == 1:
+            parts = [p[:-1] for p in parts]
+    names = ["/".join(p) for p in parts]
+    return {path: name if len(name) <= width else name[: width - 1] + "…" for path, name in zip(paths, names)}
 
 @dataclass
 class EpisodeSummary:
