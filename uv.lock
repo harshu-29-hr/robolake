@@ -2257,6 +2257,7 @@ name = "robolake"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
+    { name = "huggingface-hub" },
     { name = "mcap" },
     { name = "mcap-ros2-support" },
     { name = "numpy" },
@@ -2286,6 +2287,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "gradio", marker = "extra == 'demo'", specifier = ">=6.33" },
+    { name = "huggingface-hub", specifier = ">=1.0" },
     { name = "lerobot", extras = ["dataset"], marker = "extra == 'lerobot'", specifier = ">=0.7" },
     { name = "mcap", specifier = ">=1.6.0" },
     { name = "mcap-ros2-support", specifier = ">=0.6.0" },

@@ -120,6 +120,46 @@ def convert(
         )
         typer.echo(f"pushed to https://huggingface.co/datasets/{repo_id}")
 
+@app.command()
+def peek(
+    dataset: Annotated[str, typer.Argument(help="Hugging Face dataset: owner/name or its huggingface.co URL")],
+    episodes: Annotated[int, typer.Option("--episodes", "-n", help="How many episodes to sample")] = 10,
+    any_license: Annotated[
+        bool, typer.Option(help="Also read datasets without an open license (for personal inspection only)")
+    ] = False,
+) -> None:
+    """Look inside a public Hugging Face dataset without downloading it: sample episodes, read only their summaries."""
+    from robolake import remote
+
+    hub = remote.HubSource()
+    try:
+        ds = remote.open_dataset(dataset, hub, allow_any_license=any_license)
+    except (remote.RemoteAccessError, ValueError) as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(code=2) from e
+
+    sample = remote.sample_episodes(ds.episodes, episodes)
+    where = f"{ds.ref.repo_id}/{ds.ref.subfolder}".rstrip("/")
+    typer.echo(f"{where}  (license: {ds.license or 'none'}, public, not gated)")
+    typer.echo(f"{len(ds.episodes)} MCAP episodes, {_size(ds.total_bytes)} in total; sampled {len(sample.chosen)}\n")
+    typer.echo(f"{'episode':44s} {'size':>9s} {'duration':>9s} {'topics':>6s} {'messages':>9s} {'fetched':>9s}")
+
+    names = _short_names([e.path for e in sample.chosen])
+    fetched = 0
+    for episode in sample.chosen:
+        name = names[episode.path]
+        s = remote.remote_summary(ds, episode, hub)
+        if s is None:
+            typer.echo(f"{name:44s} {_size(episode.size):>9s}   no summary section (needs a full download)")
+            continue
+        fetched += s.bytes_fetched
+        typer.echo(
+            f"{name:44s} {_size(s.size):>9s} {s.duration_s:8.1f}s {len(s.topics):6d} "
+            f"{s.messages:9d} {_size(s.bytes_fetched):>9s}"
+        )
+    for path, reason in sample.skipped.items():
+        typer.echo(f"  skipped {path}: {reason}")
+    typer.echo(f"\nread {_size(fetched)} of {_size(sample.total_bytes)} with range requests; nothing was downloaded")
 
 @app.command(name="simulate")
 def simulate_cmd(
@@ -131,6 +171,21 @@ def simulate_cmd(
     path = simulate(out, SimConfig(seconds=seconds, seed=seed))
     typer.echo(f"wrote {path} ({path.stat().st_size / 1e6:.2f} MB)")
 
+def _short_names(paths: list[str], width: int = 44) -> dict[str, str]:
+    """Drop the folders and file name that all paths share, keep what tells episodes apart, fit it to width."""
+    parts = [p.split("/") for p in paths]
+    if len(parts) > 1:
+        while all(len(p) > 1 for p in parts) and len({p[0] for p in parts}) == 1:
+            parts = [p[1:] for p in parts]
+        while all(len(p) > 1 for p in parts) and len({p[-1] for p in parts}) == 1:
+            parts = [p[:-1] for p in parts]
+    names = ["/".join(p) for p in parts]
+    return {path: name if len(name) <= width else name[: width - 1] + "…" for path, name in zip(paths, names)}
+
+def _size(n: int) -> str:
+    if n < 1e6:
+        return f"{n / 1e3:.0f} KB"
+    return f"{n / 1e6:.1f} MB" if n < 1e9 else f"{n / 1e9:.2f} GB"
 
 def _load_config(mcap: Path, config: Path | None) -> RobotConfig:
     if config is not None:
