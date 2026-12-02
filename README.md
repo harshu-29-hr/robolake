@@ -40,14 +40,14 @@ uv run robolake validate data/raw/sim/demo.mcap -c examples/configs/sim_arm.yaml
 uv run robolake convert data/raw/sim/demo.mcap -c examples/configs/sim_arm.yaml -o data/lerobot/sim-demo
 ```
 
-For your own robot, run `robolake inspect` on a recording and write a topic-map config like [`examples/configs/robotis_ai_worker.yaml`](examples/configs/robotis_ai_worker.yaml).
+For your own robot, run `robolake inspect` on a recording and write a topic-map config like [`examples/configs/robotis_ai_worker.yaml`](https://github.com/harshu-29-hr/robolake/blob/main/examples/configs/robotis_ai_worker.yaml)
 
 ## Roadmap
 
 - [x] Project setup
 - [x] Explore real robot data
 - [x] Canonical data model
-- [x] Ingestion connectors (MCAP ✅ · HDF5 · LeRobot)
+- [ ] Ingestion connectors (MCAP ✅ · HDF5 · LeRobot)
 - [x] Time-alignment engine
 - [x] Validation and quality reports
 - [x] Storage and LeRobot export

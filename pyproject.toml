@@ -1,24 +1,40 @@
 [project]
 name = "robolake"
 version = "0.1.0"
-description = "Add your description here"
+description = "Ingest, time-align, validate and export multimodal robot data (ROS 2 / MCAP to LeRobot v3)"
 readme = "README.md"
-authors = [
-    { name = "Harshith Raju", email = "har29shith@gmail.com" }
-]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Harshith Raju" }]
 requires-python = ">=3.12"
+keywords = ["robotics", "physical-ai", "lerobot", "mcap", "ros2", "data-quality", "robot-learning"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
-    "duckdb>=2.0.1",
     "mcap>=1.6.0",
     "mcap-ros2-support>=0.6.0",
     "numpy>=2.0,<3",
-    "pillow>=13.0.0",
-    "polars>=2.2.0",
-    "pyarrow>=26.0.1",
-    "pydantic>=2.14.4",
-    "pyyaml>=6.0.4",
-    "typer>=0.29.3",
+    "pillow>=10.1",
+    "polars>=1.0",
+    "pyarrow>=16.0",
+    "pydantic>=2.5",
+    "pyyaml>=6.0.1",
+    "typer>=0.13",
 ]
+
+[project.urls]
+Homepage = "https://github.com/harshu-29-hr/robolake"
+Repository = "https://github.com/harshu-29-hr/robolake"
+Issues = "https://github.com/harshu-29-hr/robolake/issues"
+Showcase = "https://huggingface.co/spaces/Harshith29hr/robolake"
+
 
 [project.scripts]
 robolake = "robolake.cli:app"
