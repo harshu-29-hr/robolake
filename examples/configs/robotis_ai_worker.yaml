@@ -14,14 +14,14 @@ streams:
     topic: /leader/joint_trajectory_command_broadcaster_left/joint_trajectory
     msg_field: points.0.positions
     unit: rad
-    nominal_hz: 200
+    nominal_hz: 100
 
   - name: action.arm_right
     role: action
     topic: /leader/joint_trajectory_command_broadcaster_right/joint_trajectory
     msg_field: points.0.positions
     unit: rad
-    nominal_hz: 200
+    nominal_hz: 100
 
   - name: observation.images.head
     role: camera

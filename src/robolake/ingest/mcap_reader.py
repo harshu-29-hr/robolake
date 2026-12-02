@@ -12,6 +12,8 @@ from mcap_ros2.decoder import DecoderFactory
 
 from robolake.schema import CAMERA_FRAMES, NUMERIC_SAMPLES, RobotConfig, Role
 
+ECHO_WINDOW_NS = 1_000_000  # 1 ms, see is_echo()
+
 
 @dataclass
 class IngestResult:
@@ -37,6 +39,7 @@ def read_mcap(path: str | Path, config: RobotConfig, episode_id: str | None = No
     duplicates: dict[str, int] = defaultdict(int)
     fallbacks: dict[str, int] = defaultdict(int)
     skipped: dict[str, int] = defaultdict(int)
+    last_unstamped: dict[str, tuple[int, bytes]] = {}  # stream -> (log_time, payload) of the last kept message
 
     with open(path, "rb") as f:
         reader = make_reader(f, decoder_factories=[DecoderFactory()])
@@ -45,17 +48,23 @@ def read_mcap(path: str | Path, config: RobotConfig, episode_id: str | None = No
             messages_read[spec.name] += 1
 
             # Sensor time first; fall back to recorder time if the stamp is missing or zero.
-            t_ns = _stamp_ns(ros_msg) if config.time_source == "header" else None
-            if not t_ns:
-                if config.time_source == "header":
-                    fallbacks[spec.name] += 1
-                t_ns = message.log_time
+            stamp = _stamp_ns(ros_msg) if config.time_source == "header" else None
+            if not stamp and config.time_source == "header":
+                fallbacks[spec.name] += 1
+            t_ns = stamp or message.log_time
 
             # Same stream + same timestamp = duplicate (Step 1B: all were identical copies).
             key = (spec.name, t_ns)
             if key in seen:
                 duplicates[spec.name] += 1
                 continue
+            # No sensor stamp: a re-published copy gets a slightly later recorder time,
+            # so it is matched by content instead (Step 10.11).
+            if not stamp:
+                if is_echo(last_unstamped.get(spec.name), message):
+                    duplicates[spec.name] += 1
+                    continue
+                last_unstamped[spec.name] = (message.log_time, bytes(message.data))
             seen.add(key)
 
             base = {"episode_id": episode_id, "stream": spec.name, "t_ns": t_ns, "log_ns": message.log_time}
@@ -85,6 +94,19 @@ def write_parquet(result: IngestResult, out_dir: str | Path) -> dict[str, Path]:
     pq.write_table(result.numeric, paths["numeric"], compression="zstd")
     pq.write_table(result.cameras, paths["cameras"], compression="zstd")
     return paths
+
+
+def is_echo(previous: tuple[int, bytes] | None, message: Any) -> bool:
+    """A re-published copy: byte-identical to the previous kept message AND less than 1 ms after it.
+
+    Only used for messages without a sensor stamp, where copies can't be matched by timestamp.
+    A still robot repeating the same values at its normal rate is not an echo: it arrives a full period later.
+    """
+    return (
+        previous is not None
+        and message.log_time - previous[0] < ECHO_WINDOW_NS
+        and bytes(message.data) == previous[1]
+    )
 
 
 def _stamp_ns(ros_msg: Any) -> int | None:

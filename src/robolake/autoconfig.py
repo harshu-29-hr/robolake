@@ -16,6 +16,7 @@ import yaml
 from mcap.reader import make_reader
 from mcap_ros2.decoder import DecoderFactory
 
+from robolake.ingest.mcap_reader import _stamp_ns, is_echo
 from robolake.schema import RobotConfig, Role, StreamSpec
 
 ACTION_WORDS = ("command", "cmd", "desired", "target", "goal", "leader", "action", "reference", "setpoint")
@@ -148,29 +149,36 @@ def _simplify_names(specs: list[StreamSpec]) -> list[StreamSpec]:
 
 
 def _observe(path: Path, topics: list[str], start_ns: int, seconds: float) -> dict[str, dict]:
-    """Decode the first few seconds: real rate from unique sensor stamps, plus joint names."""
+    """Decode the first few seconds: the real rate (duplicates removed) and the joint names."""
     stamps: dict[str, set[int]] = {t: set() for t in topics}
+    log_times: dict[str, list[int]] = {t: [] for t in topics}  # for messages without a sensor stamp
+    last: dict[str, tuple[int, bytes]] = {}
     names: dict[str, list[str]] = {}
     end_ns = start_ns + int(seconds * 1e9)
     with open(path, "rb") as f:
         reader = make_reader(f, decoder_factories=[DecoderFactory()])
-        for _s, channel, _m, msg in reader.iter_decoded_messages(topics=topics, ending_before=end_ns):
-            header = getattr(msg, "header", None)
-            if header is not None:
-                stamps[channel.topic].add(header.stamp.sec * 1_000_000_000 + header.stamp.nanosec)
-            if channel.topic not in names:
+        for _s, channel, message, msg in reader.iter_decoded_messages(topics=topics, ending_before=end_ns):
+            topic = channel.topic
+            stamp = _stamp_ns(msg)
+            if stamp:
+                stamps[topic].add(stamp)
+            elif not is_echo(last.get(topic), message):
+                log_times[topic].append(message.log_time)
+                last[topic] = (message.log_time, bytes(message.data))
+            if topic not in names:
                 labels = list(getattr(msg, "name", None) or getattr(msg, "joint_names", None) or [])
                 values = getattr(msg, "position", None)
                 if values is None and getattr(msg, "points", None):
                     values = msg.points[0].positions
                 if labels and values is not None and len(labels) == len(values):
-                    names[channel.topic] = labels
-    out: dict[str, dict] = {}
-    for topic in topics:
-        valid = sorted(s for s in stamps[topic] if s > 0)
-        hz = (len(valid) - 1) / ((valid[-1] - valid[0]) / 1e9) if len(valid) > 2 and valid[-1] > valid[0] else None
-        out[topic] = {"hz": hz, "names": names.get(topic)}
-    return out
+                    names[topic] = labels
+    return {t: {"hz": _rate(sorted(stamps[t]) or log_times[t]), "names": names.get(t)} for t in topics}
+
+
+def _rate(times: list[int]) -> float | None:
+    if len(times) < 3 or times[-1] <= times[0]:
+        return None
+    return (len(times) - 1) / ((times[-1] - times[0]) / 1e9)
 
 
 def _round_hz(hz: float) -> float:
