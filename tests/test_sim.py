@@ -61,4 +61,4 @@ def test_dropped_camera_frame_is_flagged(sim_run):
     report = validate(result, align(result, config, reference=CAMERA), config)
     gaps = next(c for c in report.checks if c.check == "frame_gaps" and c.stream == CAMERA)
     assert gaps.status is Status.WARN
-    assert gaps.value == 1
+    assert gaps.message.startswith("1 of ")

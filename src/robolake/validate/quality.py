@@ -33,7 +33,8 @@ class Thresholds(BaseModel):
     warn_duplicate_ratio: float = 0.05
     warn_idle_fraction: float = 0.20
     idle_epsilon: float = 1e-3
-    gap_factor: float = 1.5  # a gap longer than 1.5x the expected period counts as a dropped message
+    gap_factor: float = 1.5  # a gap longer than 1.5x the expected period counts as a late/dropped message
+    warn_gap_ratio: float = 0.005  # warn when more than 0.5% of gaps are late
 
 
 @dataclass
@@ -148,11 +149,15 @@ def _frame_gaps(spec: StreamSpec, ingest: IngestResult, t: Thresholds) -> CheckR
     times = pl.from_arrow(table.select(["stream", "t_ns"])).filter(pl.col("stream") == spec.name)["t_ns"].sort()
     gaps_ms = (times.diff().drop_nulls() / 1e6).to_list()
     limit_ms = t.gap_factor * 1000 / spec.nominal_hz
-    big = [g for g in gaps_ms if g > limit_ms]
+    late = [g for g in gaps_ms if g > limit_ms]
+    ratio = len(late) / len(gaps_ms) if gaps_ms else 0.0
     longest = max(gaps_ms, default=0.0)
-    status = Status.WARN if big else Status.PASS
-    message = f"{len(big)} gaps > {limit_ms:.0f} ms (expected {spec.nominal_hz:g} Hz); longest {longest:.0f} ms"
-    return CheckResult("frame_gaps", spec.name, status, len(big), message)
+    status = _grade(ratio, t.warn_gap_ratio)
+    message = (
+        f"{len(late)} of {len(gaps_ms)} gaps ({ratio:.2%}) > {limit_ms:.1f} ms "
+        f"(expected {spec.nominal_hz:g} Hz); longest {longest:.1f} ms"
+    )
+    return CheckResult("frame_gaps", spec.name, status, ratio, message)
 
 
 def _non_finite(ingest: IngestResult, config: RobotConfig) -> list[CheckResult]:

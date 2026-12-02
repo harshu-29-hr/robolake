@@ -56,3 +56,18 @@ def test_push_requires_real_repo_id(recording, tmp_path):
     result = runner.invoke(app, ["convert", recording, "--config", CONFIG, "--out", str(tmp_path / "ds"), "--push"])
     assert result.exit_code == 2
     assert "repo-id" in result.output
+
+
+
+def test_init_config_writes_usable_yaml(recording, tmp_path):
+    out = tmp_path / "robot.yaml"
+    result = runner.invoke(app, ["init-config", recording, "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    assert runner.invoke(app, ["validate", recording, "--config", str(out)]).exit_code == 0
+
+
+def test_validate_without_config_auto_detects(recording):
+    result = runner.invoke(app, ["validate", recording])
+    assert result.exit_code == 0, result.output
+    assert "auto-detected" in result.output
+    assert "frame_gaps" in result.output

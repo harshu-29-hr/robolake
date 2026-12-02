@@ -1,0 +1,194 @@
+"""Draft a robot config automatically by looking at a recording's topics.
+
+Rules are deliberately simple and explainable:
+- sensor_msgs/CompressedImage            -> camera
+- trajectory_msgs/JointTrajectory        -> action  (points.0.positions)
+- sensor_msgs/JointState                 -> state or action, by topic name; grippers and torques -> other
+- std_msgs/Float32/64MultiArray          -> other   (data)
+Everything else is skipped and reported, never guessed.
+"""
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+from mcap.reader import make_reader
+from mcap_ros2.decoder import DecoderFactory
+
+from robolake.schema import RobotConfig, Role, StreamSpec
+
+ACTION_WORDS = ("command", "cmd", "desired", "target", "goal", "leader", "action", "reference", "setpoint")
+STATE_WORDS = ("measured", "follower", "actual", "current")
+NOISE_TOKENS = {
+    "compressed", "image", "image_raw", "image_rect_raw", "image_rect_color", "color",
+    "joint_states", "joint_state", "joint_trajectory",
+}
+
+
+@dataclass
+class Suggestion:
+    config: RobotConfig
+    skipped: dict[str, str] = field(default_factory=dict)  # topic -> reason
+
+
+def suggest_config(path: str | Path, robot_type: str = "auto", sample_seconds: float = 5.0) -> Suggestion:
+    path = Path(path)
+    with open(path, "rb") as f:
+        summary = make_reader(f).get_summary()
+    if summary is None or summary.statistics is None:
+        raise ValueError("recording has no summary section; cannot auto-configure")
+    stats = summary.statistics
+
+    candidates: list[tuple[str, str, str]] = []  # (topic, schema, kind)
+    skipped: dict[str, str] = {}
+    for channel_id, channel in summary.channels.items():
+        schema = summary.schemas[channel.schema_id].name
+        count = stats.channel_message_counts.get(channel_id, 0)
+        kind = _kind(channel.topic, schema)
+        if count == 0:
+            skipped[channel.topic] = "no messages"
+        elif kind == "depth":
+            skipped[channel.topic] = "depth images are not supported yet"
+        elif kind is None:
+            skipped[channel.topic] = f"message type {schema} is not supported yet"
+        else:
+            candidates.append((channel.topic, schema, kind))
+
+    observed = _observe(path, [c[0] for c in candidates], stats.message_start_time, sample_seconds)
+    duration_s = max((stats.message_end_time - stats.message_start_time) / 1e9, 1e-9)
+    counts = {c.topic: stats.channel_message_counts.get(i, 0) for i, c in summary.channels.items()}
+
+    specs: list[StreamSpec] = []
+    used: set[str] = set()
+    for topic, _schema, kind in sorted(candidates):
+        info = observed.get(topic, {})
+        hz = info.get("hz") or counts[topic] / duration_s
+        names = info.get("names")
+        if kind == "camera":
+            specs.append(StreamSpec(name=_unique(f"observation.images.{_slug(topic)}", used), role=Role.CAMERA,
+                                    topic=topic, nominal_hz=_round_hz(hz)))
+        elif kind == "trajectory":
+            specs.append(StreamSpec(name=_unique(f"action.{_slug(topic)}", used), role=Role.ACTION, topic=topic,
+                                    msg_field="points.0.positions", names=names, unit="rad",
+                                    nominal_hz=_round_hz(hz)))
+        elif kind == "array":
+            specs.append(StreamSpec(name=_unique(f"other.{_slug(topic)}", used), role=Role.OTHER, topic=topic,
+                                    msg_field="data", nominal_hz=_round_hz(hz)))
+        else:  # joint state
+            role, msg_field, unit = _joint_state_role(topic)
+            prefix = {"state": "observation.state", "action": "action", "other": "other"}[role.value]
+            specs.append(StreamSpec(name=_unique(f"{prefix}.{_slug(topic)}", used), role=role, topic=topic,
+                                    msg_field=msg_field, names=names, unit=unit, nominal_hz=_round_hz(hz)))
+
+    specs = _pick_one_state(specs)
+    specs = _simplify_names(specs)
+    return Suggestion(config=RobotConfig(robot_type=robot_type, streams=specs), skipped=skipped)
+
+
+def to_yaml(config: RobotConfig) -> str:
+    data = config.model_dump(mode="json", exclude_none=True)
+    return yaml.safe_dump(data, sort_keys=False, width=120)
+
+
+def _kind(topic: str, schema: str) -> str | None:
+    if schema.endswith("CompressedImage"):
+        return "depth" if "compresseddepth" in topic.lower() else "camera"
+    if schema.endswith("JointTrajectory"):
+        return "trajectory"
+    if schema.endswith("JointState"):
+        return "joint_state"
+    if schema.endswith(("Float64MultiArray", "Float32MultiArray")):
+        return "array"
+    return None
+
+
+def _joint_state_role(topic: str) -> tuple[Role, str, str | None]:
+    t = topic.lower()
+    if "torque" in t or "effort" in t:
+        return Role.OTHER, "effort", "N*m"
+    if "gripper" in t:
+        return Role.OTHER, "position", "m"
+    if any(w in t for w in ACTION_WORDS):
+        return Role.ACTION, "position", "rad"
+    return Role.STATE, "position", "rad"
+
+
+def _pick_one_state(specs: list[StreamSpec]) -> list[StreamSpec]:
+    """Exactly one state stream: prefer 'measured'-like names, then the fastest. Demote the rest to 'other'."""
+    states = [s for s in specs if s.role is Role.STATE]
+    if not states:
+        joints = [s for s in specs if s.role in (Role.OTHER, Role.ACTION) and s.msg_field == "position"]
+        if not joints:
+            raise ValueError("no joint data found (JointState or JointTrajectory topics); cannot auto-configure")
+        specs = [s.model_copy(update={"role": Role.STATE, "unit": s.unit or "rad"}) if s is joints[0] else s
+                 for s in specs]
+        states = [s for s in specs if s.role is Role.STATE]
+
+    def score(s: StreamSpec) -> tuple:
+        return (any(w in s.topic.lower() for w in STATE_WORDS), s.nominal_hz or 0)
+
+    keep = max(states, key=score)
+    return [s if s.role is not Role.STATE or s is keep else s.model_copy(update={"role": Role.OTHER}) for s in specs]
+
+
+def _simplify_names(specs: list[StreamSpec]) -> list[StreamSpec]:
+    """Use the plain LeRobot names when there is only one stream of a kind."""
+    out = []
+    actions = [s for s in specs if s.role is Role.ACTION]
+    for s in specs:
+        if s.role is Role.STATE:
+            s = s.model_copy(update={"name": "observation.state"})
+        elif s.role is Role.ACTION and len(actions) == 1:
+            s = s.model_copy(update={"name": "action"})
+        elif s.role is Role.OTHER and not s.name.startswith("other."):  # a demoted state stream
+            s = s.model_copy(update={"name": "other." + s.name.rsplit(".", 1)[-1]})
+        out.append(s)
+    return out
+
+
+def _observe(path: Path, topics: list[str], start_ns: int, seconds: float) -> dict[str, dict]:
+    """Decode the first few seconds: real rate from unique sensor stamps, plus joint names."""
+    stamps: dict[str, set[int]] = {t: set() for t in topics}
+    names: dict[str, list[str]] = {}
+    end_ns = start_ns + int(seconds * 1e9)
+    with open(path, "rb") as f:
+        reader = make_reader(f, decoder_factories=[DecoderFactory()])
+        for _s, channel, _m, msg in reader.iter_decoded_messages(topics=topics, ending_before=end_ns):
+            header = getattr(msg, "header", None)
+            if header is not None:
+                stamps[channel.topic].add(header.stamp.sec * 1_000_000_000 + header.stamp.nanosec)
+            if channel.topic not in names:
+                labels = list(getattr(msg, "name", None) or getattr(msg, "joint_names", None) or [])
+                values = getattr(msg, "position", None)
+                if values is None and getattr(msg, "points", None):
+                    values = msg.points[0].positions
+                if labels and values is not None and len(labels) == len(values):
+                    names[channel.topic] = labels
+    out: dict[str, dict] = {}
+    for topic in topics:
+        valid = sorted(s for s in stamps[topic] if s > 0)
+        hz = (len(valid) - 1) / ((valid[-1] - valid[0]) / 1e9) if len(valid) > 2 and valid[-1] > valid[0] else None
+        out[topic] = {"hz": hz, "names": names.get(topic)}
+    return out
+
+
+def _round_hz(hz: float) -> float:
+    return float(max(1, round(hz)))
+
+
+def _slug(topic: str) -> str:
+    parts = [
+        p for p in topic.strip("/").split("/")
+        if p and p.lower() not in NOISE_TOKENS and not p.lower().endswith(("_broadcaster", "_node", "_controller"))
+    ]
+    deduped = [p for i, p in enumerate(parts) if i == 0 or p != parts[i - 1]]
+    return re.sub(r"[^A-Za-z0-9_]+", "_", "_".join(deduped) or "stream")
+
+
+def _unique(name: str, used: set[str]) -> str:
+    candidate, i = name, 2
+    while candidate in used:
+        candidate, i = f"{name}_{i}", i + 1
+    used.add(candidate)
+    return candidate
