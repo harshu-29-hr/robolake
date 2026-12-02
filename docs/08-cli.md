@@ -27,3 +27,10 @@ Known limitation: `idle_start` uses a fixed 0.001 rad threshold, so realistic en
 - Showcase Space: https://huggingface.co/spaces/Harshith29hr/robolake
 - Gradio Spaces now require a paid Hugging Face plan, so the public Space is a static showcase page. The interactive app (`space/app.py`) runs locally with `uv run --extra demo python space/app.py`, and can be deployed as-is if the account is upgraded later.
 - Spaces render pages inside an iframe, and huggingface.co and github.com refuse to load inside frames, so the showcase's external links open in a new tab (`target="_blank"`).
+
+## CI and releases
+- **CI** (`.github/workflows/ci.yml`): every push and pull request runs lint, tests, and a build + smoke test of the installed package on Python 3.12 and 3.13. LeRobot round-trip tests skip in CI (PyTorch is too large) and run locally.
+- **Release** (`.github/workflows/release.yml`): pushing a `v*` tag builds, tests and smoke-tests the package, then waits for manual approval (GitHub `pypi` environment) before publishing.
+- **Trusted Publishing**: PyPI trusts this specific workflow, so no API token is stored anywhere.
+- Dependency floors were tested by installing the oldest allowed versions; `typer>=0.13` and `pyyaml>=6.0.1` were raised after failing on older versions.
+- v0.1.0 published 2026-12-01: https://pypi.org/project/robolake/

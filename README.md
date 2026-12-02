@@ -3,6 +3,7 @@
 [![Showcase](https://img.shields.io/badge/🤗%20Space-showcase-blue)](https://huggingface.co/spaces/Harshith29hr/robolake)
 [![Dataset](https://img.shields.io/badge/🤗%20Dataset-robolake--sim--demo-yellow)](https://huggingface.co/datasets/Harshith29hr/robolake-sim-demo)
 [![CI](https://github.com/harshu-29-hr/robolake/actions/workflows/ci.yml/badge.svg)](https://github.com/harshu-29-hr/robolake/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/robolake)](https://pypi.org/project/robolake/)
 
 **Open-source pipelines to ingest, time-align, validate and serve multimodal robot data for training and fleet operations.**
 
@@ -24,6 +25,12 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 ## Quickstart
 
 ```bash
+pip install robolake            # or: uv tool install robolake
+robolake simulate demo.mcap
+robolake inspect demo.mcap
+```
+
+To convert to LeRobot datasets: `pip install "robolake[lerobot]"`. To develop or run the demo app, clone the repo:
 git clone https://github.com/harshu-29-hr/robolake.git
 cd robolake
 uv sync --extra lerobot
@@ -54,7 +61,7 @@ For your own robot, run `robolake inspect` on a recording and write a topic-map 
 - [x] Storage and LeRobot export
 - [x] CLI, API and Hugging Face Space demo  (CLI ✅ · showcase Space ✅ · REST API later)
 - [ ] Streaming fleet ingestion
-- [ ] PyPI release and docs
+- [x] PyPI release and docs
 
 ## License
 
