@@ -11,14 +11,14 @@
 
 Robots log camera feeds, joint telemetry and action commands at different rates, on different clocks, in different formats (MCAP / ROS 2 bags, HDF5). Before any of it can train a policy, someone has to align it, catch bad episodes and convert it. `robolake` does that step.
 
-## What it will do
+## What it does
 
-- **Ingest** MCAP / ROS 2 bags, HDF5 and LeRobot datasets
-- **Time-align** multi-rate streams onto a common timeline
-- **Validate** episodes with robot-specific quality checks (frame drops, timestamp gaps, joint limits, action lag)
-- **Store** telemetry in Parquet / Apache Iceberg, queryable with DuckDB
-- **Export** training-ready LeRobot v3 datasets to the Hugging Face Hub
-- **Serve** data through a CLI, a REST API and a live demo
+- **Ingest** ROS 2 / MCAP recordings: filters topics, de-duplicates messages, uses sensor timestamps *(HDF5 and LeRobot readers planned)*
+- **Time-align** multi-rate streams onto one timeline, with no future-data leakage
+- **Validate** episodes with robot-specific quality checks: duplicates, missing timestamps, dropped frames, coverage, camera staleness, NaN values, idle time *(joint limits and action-lag checks planned)*
+- **Store** clean telemetry as compressed Parquet *(Apache Iceberg + DuckDB fleet store planned)*
+- **Export** training-ready LeRobot v3 datasets and publish them to the Hugging Face Hub
+- **Serve** through a CLI (`inspect`, `validate`, `convert`, `simulate`) and a local demo app *(REST API planned)*
 
 ## Quickstart
 
