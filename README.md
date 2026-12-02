@@ -30,10 +30,14 @@ robolake simulate demo.mcap
 robolake inspect demo.mcap
 ```
 
-To convert to LeRobot datasets: `pip install "robolake[lerobot]"`. To develop or run the demo app, clone the repo:
+To convert to LeRobot datasets: `pip install "robolake[lerobot]"`.
+
+### From source (to develop or run the demo app)
+
+```bash
 git clone https://github.com/harshu-29-hr/robolake.git
 cd robolake
-uv sync --extra lerobot
+uv sync --extra lerobot --extra demo
 
 # make a simulated robot recording (no robot needed)
 uv run robolake simulate data/raw/sim/demo.mcap
@@ -46,9 +50,12 @@ uv run robolake validate data/raw/sim/demo.mcap -c examples/configs/sim_arm.yaml
 
 # convert it into a LeRobot v3 dataset
 uv run robolake convert data/raw/sim/demo.mcap -c examples/configs/sim_arm.yaml -o data/lerobot/sim-demo
+
+# interactive demo app at http://127.0.0.1:7860
+uv run --extra demo python space/app.py
 ```
 
-For your own robot, run `robolake inspect` on a recording and write a topic-map config like [`examples/configs/robotis_ai_worker.yaml`](https://github.com/harshu-29-hr/robolake/blob/main/examples/configs/robotis_ai_worker.yaml)
+For your own robot, run `robolake inspect` on a recording and write a topic-map config like [`examples/configs/robotis_ai_worker.yaml`](https://github.com/harshu-29-hr/robolake/blob/main/examples/configs/robotis_ai_worker.yaml).
 
 ## Roadmap
 
@@ -59,9 +66,9 @@ For your own robot, run `robolake inspect` on a recording and write a topic-map 
 - [x] Time-alignment engine
 - [x] Validation and quality reports
 - [x] Storage and LeRobot export
-- [x] CLI, API and Hugging Face Space demo  (CLI ✅ · showcase Space ✅ · REST API later)
+- [x] CLI and Hugging Face showcase (REST API planned)
+- [x] CI and PyPI release
 - [ ] Streaming fleet ingestion
-- [x] PyPI release and docs
 
 ## License
 
