@@ -15,7 +15,7 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 
 ## What it does
 
-- **Ingest** ROS 2 and Protobuf (Foxglove) MCAP recordings: filters topics, de-duplicates messages, uses sensor timestamps *(HDF5 and LeRobot readers planned)*
+- **Ingest** ROS 2 and Protobuf (Foxglove) MCAP recordings, and read LeRobot datasets (v3.0 and v2.1): de-duplicates messages, uses sensor timestamps *(HDF5 reader planned)*
 - **Time-align** multi-rate streams onto one timeline, with no future-data leakage
 - **Validate** episodes with robot-specific quality checks: duplicates, missing timestamps, dropped frames, coverage, camera staleness, NaN values, idle time *(joint limits and action-lag checks planned)*
 - **Store** clean telemetry as compressed Parquet *(Apache Iceberg + DuckDB fleet store planned)*
@@ -35,9 +35,10 @@ Check a public robot dataset on Hugging Face:
 ```bash
 robolake peek Voxel51/ABC-130k                       # what's inside: reads ~300 KB per episode
 robolake scan Voxel51/ABC-130k -n 10 --max-file-mb 100 --report-dir report   # validate a sample
+robolake scan lerobot/pusht -n 10                    # LeRobot datasets too: reads numeric columns, never videos
 ```
 
-Example output: [ABC-130k dataset report](docs/reports/abc130k/dataset_report.md).
+Example reports: [ABC-130k (MCAP)](docs/reports/abc130k/dataset_report.md) · [Push-T (LeRobot)](docs/reports/pusht/dataset_report.md).
 ```
 
 To convert to LeRobot datasets: `pip install "robolake[lerobot]"`.
@@ -72,7 +73,7 @@ For your own robot, just run `robolake validate your_recording.mcap`. robolake w
 - [x] Project setup
 - [x] Explore real robot data
 - [x] Canonical data model
-- [ ] Ingestion connectors (MCAP ✅ · HDF5 · LeRobot)
+- [ ] Ingestion connectors (MCAP ✅ · LeRobot ✅ · HDF5)
 - [x] Time-alignment engine
 - [x] Validation and quality reports
 - [x] Storage and LeRobot export

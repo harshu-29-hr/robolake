@@ -26,6 +26,7 @@ class FakeHub:
     def __init__(self, root: Path, *, license_tag="license:apache-2.0", private=False, gated=False):
         self.root = root
         self.downloaded: list[Path] = []
+        self.opened: list[str] = []
         self.dataset_info = SimpleNamespace(tags=[license_tag] if license_tag else [], private=private, gated=gated,
                                             card_data=None)
 
@@ -39,6 +40,7 @@ class FakeHub:
                 yield RemoteFile(path.relative_to(self.root).as_posix(), path.stat().st_size)
 
     def open(self, ref: DatasetRef, path: str):
+        self.opened.append(path)
         return open(self.root / path, "rb")
 
     def download(self, ref: DatasetRef, path: str, dest_dir: Path) -> Path:
@@ -214,3 +216,40 @@ def test_scan_command_writes_a_dataset_report(abc_hub_root, tmp_path, monkeypatc
     markdown = (tmp_path / "report" / "dataset_report.md").read_text()
     assert "3 of 7 episodes sampled" in markdown and "## Streams checked" in markdown
     assert "## Recording rates that differ between episodes" in markdown  # 100 Hz first episode vs 50 Hz
+
+
+
+# --- LeRobot datasets: metadata for peek, numeric columns for scan, never the videos ---------------------------
+
+
+@pytest.mark.parametrize("version", ["v3.0", "v2.1"])
+def test_peek_lerobot_reads_only_metadata(tmp_path, monkeypatch, version):
+    from conftest import write_lerobot_like
+
+    hub = FakeHub(write_lerobot_like(tmp_path, lengths=(40, 60, 50, 45), version=version))
+    monkeypatch.setattr(remote, "HubSource", lambda: hub)
+    result = CliRunner().invoke(app, ["peek", "owner/so100", "-n", "3"])
+    assert result.exit_code == 0, result.output
+    assert f"LeRobot {version}" in result.output and "4 episodes, 195 frames" in result.output
+    assert "pick up the cube" in result.output and "no data or video was downloaded" in result.output
+    assert all(path.startswith("meta/") for path in hub.opened)
+
+
+def test_scan_lerobot_checks_episodes_without_touching_videos(tmp_path):
+    from conftest import write_lerobot_like
+
+    from robolake.scan import scan_dataset
+
+    root = write_lerobot_like(tmp_path, lengths=(40, 60, 50, 45, 55), nan_episode=1, total_frames_offset=3)
+    hub = FakeHub(root)
+    report = scan_dataset("owner/so100", n=5, hub=hub)
+    assert report.kind == "lerobot" and len(report.outcomes) == 5
+    by_index = {o.name.split(" ·")[0]: o for o in report.outcomes}
+    assert by_index["episode 0"].status == "pass" and by_index["episode 0"].frames == 40
+    assert by_index["episode 1"].status == "fail"  # the NaN in its action
+    assert any("frames" in issue for issue in report.metadata_issues)  # info.json total_frames is off by 3
+    assert "observation.images.top" in report.not_checked
+    assert not any(path.startswith("videos/") for path in hub.opened)
+    assert [p for p in hub.opened if p.startswith("data/")] == [  # 5 episodes in 3 files: each file read once
+        "data/chunk-000/file-000.parquet", "data/chunk-000/file-001.parquet", "data/chunk-000/file-002.parquet"]
+    assert "LeRobot dataset" in report.to_markdown()

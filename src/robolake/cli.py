@@ -138,6 +138,9 @@ def peek(
         ds = remote.open_dataset(dataset, hub, allow_any_license=any_license)
     except (remote.RemoteAccessError, ValueError) as e:
         _hub_error(e)
+    if ds.lerobot:
+        _peek_lerobot(ds, episodes)
+        return
 
     sample = remote.sample_episodes(ds.episodes, episodes)
     where = f"{ds.ref.repo_id}/{ds.ref.subfolder}".rstrip("/")
@@ -187,7 +190,7 @@ def scan(
             typer.echo(f"❌ could not read: {o.error}")
         else:
             issues = f"{len(o.problems)} issue(s)" if o.problems else "no issues"
-            typer.echo(f"{ICON[o.status]} {o.status.upper():4s} {o.duration_s:6.1f}s  {issues}  ({o.download_s:.0f}s download)")
+            typer.echo(f"{ICON[o.status]} {o.status.upper():4s} {o.duration_s:6.1f}s  {issues}  ({o.download_s:.0f}s fetch)")
 
     robot = RobotConfig.from_yaml(config) if config else None
     try:
@@ -199,8 +202,9 @@ def scan(
         _hub_error(e)
 
     typer.echo(f"\n{report.dataset}: {ICON[report.status]} {report.status.upper()}  "
-               f"({len(report.outcomes)} of {report.episodes_total} episodes, {_size(report.bytes_downloaded)} "
-               "downloaded and deleted)")
+               f"({len(report.outcomes)} of {report.episodes_total} episodes; {report.transfer_note})")
+    for issue in report.metadata_issues:
+        typer.echo(f"  metadata        {issue}")
     for check, stream, warned, failed in report.problem_counts()[:10]:
         typer.echo(f"  {check:17s} {stream:36s} warned in {warned}, failed in {failed}")
     for name, rates in report.rate_differences().items():
@@ -226,6 +230,35 @@ def simulate_cmd(
     path = simulate(out, SimConfig(seconds=seconds, seed=seed))
     typer.echo(f"wrote {path} ({path.stat().st_size / 1e6:.2f} MB)")
 
+def _peek_lerobot(ds, n: int) -> None:
+    """peek for a LeRobot dataset: everything comes from its metadata files; no data or video is read."""
+    from robolake import remote
+    from robolake.ingest.lerobot_reader import metadata_issues
+
+    lr, info = ds.lerobot, ds.lerobot.info
+    frames = sum(e.length for e in lr.episodes)
+    where = f"{ds.ref.repo_id}/{ds.ref.subfolder}".rstrip("/")
+    typer.echo(f"{where}  (license: {ds.license or 'none'}, public, not gated)")
+    typer.echo(f"LeRobot {info.version} · robot {info.robot_type} · {info.fps:g} fps · {len(lr.episodes)} episodes, "
+               f"{frames} frames ({frames / info.fps / 60:.1f} min) · {_size(lr.data_bytes)} of tabular data\n")
+    for name in info.numeric_features:
+        feature = info.features[name]
+        typer.echo(f"  {name:44s} {feature['dtype']}{feature.get('shape', '')}")
+    for name in info.camera_features:
+        video = info.features[name].get("info") or {}
+        shape = info.features[name].get("shape") or ["?", "?"]  # [height, width, channels]
+        width, height = video.get("video.width", shape[1]), video.get("video.height", shape[0])
+        detail = f"{width}x{height} {video.get('video.codec', '')}"
+        typer.echo(f"  {name:44s} {info.features[name]['dtype']} ({detail.strip()})")
+    for issue in metadata_issues(info, lr.episodes):
+        typer.echo(f"  ⚠️ metadata: {issue}")
+
+    sample = remote.sample_episodes(lr.episodes, n)
+    typer.echo(f"\nsampled {len(sample.chosen)} episodes\n")
+    typer.echo(f"{'episode':>8s} {'frames':>7s} {'duration':>9s}  task")
+    for e in sample.chosen:
+        typer.echo(f"{e.index:8d} {e.length:7d} {e.length / info.fps:8.1f}s  {e.tasks[0] if e.tasks else ''}")
+    typer.echo(f"\nread {_size(lr.bytes_fetched)} of metadata; no data or video was downloaded")
 
 def _hub_error(e: Exception) -> NoReturn:
     from robolake import remote

@@ -1,6 +1,7 @@
 """Scan a public Hugging Face dataset: download a few sampled episodes, validate each, report on the whole sample.
 
-Episodes are processed one at a time and deleted right after validation, so disk use stays at one episode.
+MCAP episodes are processed one at a time and deleted right after validation, so disk use stays at one episode.
+LeRobot episodes are read straight from their Parquet data files (numeric columns only); videos are never read.
 """
 
 import json
@@ -12,13 +13,22 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from robolake.autoconfig import suggest_config, with_measured_rates
+from robolake.ingest.lerobot_reader import (
+    INDEX_COLUMNS,
+    check_episode,
+    config_from_info,
+    episode_rows,
+    metadata_issues,
+)
 from robolake.pipeline import run_pipeline
 from robolake.remote import (
     Hub,
     HubSource,
     RemoteAccessError,
+    RemoteDataset,
     RemoteFile,
     open_dataset,
+    read_parquet,
     sample_episodes,
     short_names,
 )
@@ -51,16 +61,27 @@ class DatasetReport:
     outcomes: list[EpisodeOutcome]
     not_sampled: dict[str, str] = field(default_factory=dict)  # picked, but over the download budget
     too_large: int = 0  # episodes larger than the per-episode limit, left out before sampling
+    kind: str = "mcap"  # or "lerobot"
+    bytes_read: int | None = None  # LeRobot: bytes of tabular data actually read (videos are never read)
+    not_checked: dict[str, str] = field(default_factory=dict)  # streams listed but not checked, with the reason
+    metadata_issues: list[str] = field(default_factory=list)  # contradictions in the dataset's own metadata
 
     @property
     def status(self) -> Status:
-        """The worst episode status; an episode that could not be read counts as a failure."""
+        """The worst episode status; an unreadable episode counts as a failure, a metadata issue as a warning."""
         statuses = [Status.FAIL if o.error else o.status for o in self.outcomes]
+        statuses += [Status.WARN] if self.metadata_issues else []
         return max(statuses, key=SEVERITY.__getitem__, default=Status.PASS)
 
     @property
     def bytes_downloaded(self) -> int:
-        return sum(o.size for o in self.outcomes)
+        return self.bytes_read if self.bytes_read is not None else sum(o.size for o in self.outcomes)
+
+    @property
+    def transfer_note(self) -> str:
+        if self.kind == "lerobot":
+            return f"LeRobot dataset; {_size(self.bytes_downloaded)} of tabular data read, videos not downloaded"
+        return f"{_size(self.bytes_downloaded)} downloaded, then deleted"
 
     def problem_counts(self) -> list[tuple[str, str, int, int]]:
         """(check, stream, episodes that warned, episodes that failed), most frequent first."""
@@ -87,6 +108,7 @@ class DatasetReport:
     def to_dict(self) -> dict:
         return {
             "dataset": self.dataset,
+            "kind": self.kind,
             "license": self.license,
             "status": self.status,
             "episodes_total": self.episodes_total,
@@ -99,6 +121,8 @@ class DatasetReport:
             "rate_differences": self.rate_differences(),
             "not_sampled": self.not_sampled,
             "too_large": self.too_large,
+            "not_checked": self.not_checked,
+            "metadata_issues": self.metadata_issues,
         }
 
     def to_markdown(self) -> str:
@@ -108,8 +132,7 @@ class DatasetReport:
             "",
             (
                 f"**Overall: {ICON[self.status]} {self.status.upper()}** · license {self.license or 'none'} · "
-                f"{sampled} of {self.episodes_total} episodes sampled "
-                f"({_size(self.bytes_downloaded)} downloaded, then deleted)"
+                f"{sampled} of {self.episodes_total} episodes sampled ({self.transfer_note})"
             ),
             "",
             "## Episodes",
@@ -124,6 +147,10 @@ class DatasetReport:
             issues = ", ".join(f"{c.check} ({c.stream})" for c in o.problems) or "none"
             lines.append(f"| {o.name} | {_size(o.size)} | {o.duration_s:.1f} s | {o.frames} | "
                          f"{ICON[o.status]} {o.status} | {issues} |")
+
+        if self.metadata_issues:
+            lines += ["", "## Metadata issues", ""]
+            lines += [f"- ⚠️ {issue}" for issue in self.metadata_issues]
 
         problems = self.problem_counts()
         lines += ["", "## Issues across the sample", ""]
@@ -145,6 +172,9 @@ class DatasetReport:
             lines += ["", "## Streams checked", "", "| Role | Name | Topic | Rate (first episode) |", "|---|---|---|---|"]
             lines += [f"| {s.role.value} | {s.name} | `{s.topic}` | {s.nominal_hz or 0:g} Hz |"
                       for s in self.config.streams]
+        if self.not_checked:
+            lines += ["", "## Not checked", ""]
+            lines += [f"- `{name}`: {reason}" for name, reason in self.not_checked.items()]
         if self.not_sampled or self.too_large:
             lines += ["", "## Left out by the size limits", ""]
             if self.too_large:
@@ -182,6 +212,10 @@ def scan_dataset(
     measure = config is None
     hub = hub or HubSource()
     ds = open_dataset(text, hub, allow_any_license=allow_any_license)
+    if ds.lerobot:
+        if config is not None:
+            raise ValueError("--config is for MCAP datasets; a LeRobot dataset describes its own features")
+        return _scan_lerobot(ds, hub, n, max_bytes, on_start, on_done)
     sample = sample_episodes(ds.episodes, n, max_bytes=max_bytes, max_file_bytes=max_file_bytes)
     if not sample.chosen:
         raise RemoteAccessError(f"no episode fits the size limits ({_size(max_file_bytes)} per episode)")
@@ -219,4 +253,53 @@ def scan_dataset(
     where = f"{ds.ref.repo_id}/{ds.ref.subfolder}".rstrip("/")
     return DatasetReport(
         where, ds.license, len(ds.episodes), ds.total_bytes, config, outcomes, sample.skipped, sample.too_large
+    )
+
+
+def _scan_lerobot(
+    ds: RemoteDataset,
+    hub: Hub,
+    n: int,
+    max_bytes: int,
+    on_start: Callable[[int, int, str, RemoteFile], None] | None,
+    on_done: Callable[[EpisodeOutcome], None] | None,
+) -> DatasetReport:
+    """LeRobot: read only the numeric columns of the sampled episodes' data files; videos are never touched."""
+    remote = ds.lerobot
+    info = remote.info
+    suggestion = config_from_info(info)
+    columns = [s.msg_field for s in suggestion.config.streams] + sorted(INDEX_COLUMNS - {"index", "task_index"})
+    sample = sample_episodes(remote.episodes, n, max_bytes=max_bytes)
+
+    outcomes: list[EpisodeOutcome] = []
+    current_path, current_table, bytes_read = None, None, remote.bytes_fetched
+    for i, episode in enumerate(sample.chosen, start=1):
+        name = episode.name if len(episode.name) <= 44 else episode.name[:43] + "…"
+        if on_start:
+            on_start(i, len(sample.chosen), name, episode)
+        outcome = EpisodeOutcome(name, episode.data_path, episode.size)
+        try:
+            if episode.data_path != current_path:  # v3 files hold many episodes: read each file once
+                started = time.monotonic()
+                current_table, fetched = read_parquet(hub, ds.ref, episode.data_path, columns)
+                current_path = episode.data_path
+                bytes_read += fetched
+                outcome.download_s = time.monotonic() - started
+            rows = episode_rows(current_table, episode.index)
+            report, _ = check_episode(rows, episode, info, suggestion.config, name)
+            outcome.status = report.status
+            outcome.frames = rows.num_rows
+            outcome.duration_s = rows.num_rows / info.fps
+            outcome.problems = [c for c in report.checks if c.status is not Status.PASS]
+        except Exception as e:  # noqa: BLE001 (one unreadable episode must not stop the whole scan)
+            outcome.error = f"{type(e).__name__}: {e}"
+        outcomes.append(outcome)
+        if on_done:
+            on_done(outcome)
+
+    where = f"{ds.ref.repo_id}/{ds.ref.subfolder}".rstrip("/")
+    return DatasetReport(
+        where, ds.license, len(remote.episodes), remote.data_bytes, suggestion.config, outcomes, sample.skipped,
+        kind="lerobot", bytes_read=bytes_read, not_checked=suggestion.skipped,
+        metadata_issues=metadata_issues(info, remote.episodes),
     )

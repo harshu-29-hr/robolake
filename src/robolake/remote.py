@@ -4,15 +4,28 @@
 - A few episodes are sampled, spread evenly across the dataset, never the whole thing.
 - MCAP files keep a summary (topics, counts, time range) at the END of the file, so it can be read with
   HTTP range requests: a few hundred KB instead of the full recording.
+- LeRobot datasets (a meta/info.json at the top) are read from their metadata, and only the numeric
+  columns of their Parquet data files; their videos are never downloaded.
 """
 
 import re
+from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, BinaryIO, Protocol
 
+import pyarrow as pa
+import pyarrow.parquet as pq
 from mcap.reader import make_reader
+
+from robolake.ingest.lerobot_reader import (
+    EPISODE_COLUMNS,
+    LeRobotEpisode,
+    LeRobotInfo,
+    episodes_from_jsonl,
+    episodes_from_v3,
+)
 
 HUB_PREFIXES = ("https://huggingface.co/datasets/", "http://huggingface.co/datasets/", "hf://datasets/", "datasets/")
 EPISODE_SUFFIXES = (".mcap",)
@@ -35,6 +48,7 @@ class RemoteAccessError(Exception):
 class LicenseError(RemoteAccessError):
     """The dataset is public but has no open license."""
 
+
 @dataclass(frozen=True)
 class DatasetRef:
     repo_id: str
@@ -49,23 +63,38 @@ class RemoteFile:
 
 
 @dataclass
+class LeRobotRemote:
+    """A LeRobot dataset on the Hub: its info, its episode index, and what reading them cost."""
+
+    info: LeRobotInfo
+    episodes: list[LeRobotEpisode]
+    bytes_fetched: int
+    data_bytes: int  # total size of the Parquet data files (videos not included)
+
+
+@dataclass
 class RemoteDataset:
     ref: DatasetRef
     license: str | None
-    episodes: list[RemoteFile] = field(default_factory=list)
+    episodes: list[RemoteFile] = field(default_factory=list)  # MCAP episodes
+    lerobot: LeRobotRemote | None = None  # set instead for a LeRobot dataset
+
+    @property
+    def kind(self) -> str:
+        return "lerobot" if self.lerobot else "mcap"
 
     @property
     def total_bytes(self) -> int:
-        return sum(e.size for e in self.episodes)
+        return self.lerobot.data_bytes if self.lerobot else sum(e.size for e in self.episodes)
 
 
 class Hub(Protocol):
     """What robolake needs from the Hub. Tests swap in a fake that reads local files."""
 
     def info(self, ref: DatasetRef) -> Any: ...
-    def download(self, ref: DatasetRef, path: str, dest_dir: Path) -> Path: ...
     def list_files(self, ref: DatasetRef) -> Iterable[RemoteFile]: ...
     def open(self, ref: DatasetRef, path: str) -> BinaryIO: ...
+    def download(self, ref: DatasetRef, path: str, dest_dir: Path) -> Path: ...
 
 
 class HubSource:
@@ -118,6 +147,7 @@ class HubSource:
                                 token=False)
         return Path(local)
 
+
 def parse_dataset_ref(text: str) -> DatasetRef:
     """Accept 'owner/name', 'hf://datasets/owner/name', or a browser URL (including /tree/<rev>/<folder>)."""
     rest = text.strip()
@@ -135,7 +165,7 @@ def parse_dataset_ref(text: str) -> DatasetRef:
 
 
 def open_dataset(text: str, hub: Hub | None = None, *, allow_any_license: bool = False) -> RemoteDataset:
-    """Check that a dataset may be read, then list its episode files (nothing is downloaded)."""
+    """Check that a dataset may be read, then list its episodes: MCAP files, or a LeRobot dataset's index."""
     hub = hub or HubSource()
     ref = parse_dataset_ref(text)
     info = hub.info(ref)
@@ -146,19 +176,70 @@ def open_dataset(text: str, hub: Hub | None = None, *, allow_any_license: bool =
     license_id = dataset_license(info)
     if not allow_any_license and license_id not in OPEN_LICENSES:
         raise LicenseError(
-             f"{ref.repo_id} has license {license_id or 'none'!r}, not an open license; "
+            f"{ref.repo_id} has license {license_id or 'none'!r}, not an open license; "
             "robolake only reads openly licensed datasets (e.g. apache-2.0, mit, cc-by-4.0, cc0-1.0)"
         )
-    
-    episodes = []
+
+    files = []
     for i, f in enumerate(hub.list_files(ref)):
         if i >= MAX_LISTED_FILES:
             break
-        if f.path.lower().endswith(EPISODE_SUFFIXES):
-            episodes.append(f)
+        files.append(f)
+    prefix = f"{ref.subfolder.strip('/')}/" if ref.subfolder.strip("/") else ""
+    if any(f.path == f"{prefix}meta/info.json" for f in files):
+        return RemoteDataset(ref, license_id, lerobot=_open_lerobot(hub, ref, files, prefix))
+
+    episodes = [f for f in files if f.path.lower().endswith(EPISODE_SUFFIXES)]
     if not episodes:
-        raise RemoteAccessError(f"no MCAP episodes found in {ref.repo_id}/{ref.subfolder}".rstrip("/"))
+        raise RemoteAccessError(
+            f"no MCAP episodes or LeRobot dataset found in {ref.repo_id}/{ref.subfolder}".rstrip("/")
+        )
     return RemoteDataset(ref, license_id, sorted(episodes, key=lambda e: e.path))
+
+
+def _open_lerobot(hub: Hub, ref: DatasetRef, files: list[RemoteFile], prefix: str) -> LeRobotRemote:
+    """Read only the metadata of a LeRobot dataset: meta/info.json and the episode index."""
+    fetched = 0
+    with hub.open(ref, f"{prefix}meta/info.json") as f:
+        counter = _CountingReader(f)
+        info = LeRobotInfo.from_json(counter.read())
+        fetched += _fetched(f, counter)
+
+    if info.is_v3:
+        tables = []
+        for path in sorted(f.path for f in files if f.path.startswith(f"{prefix}meta/episodes/")
+                           and f.path.endswith(".parquet")):
+            table, n = read_parquet(hub, ref, path, EPISODE_COLUMNS)
+            tables.append(table)
+            fetched += n
+        if not tables:
+            raise RemoteAccessError("LeRobot v3 dataset without meta/episodes/*.parquet")
+        episodes = episodes_from_v3(pa.concat_tables(tables, promote_options="default"), info)
+    else:
+        with hub.open(ref, f"{prefix}meta/episodes.jsonl") as f:
+            counter = _CountingReader(f)
+            episodes = episodes_from_jsonl(counter.read().decode(), info)
+            fetched += _fetched(f, counter)
+
+    sizes = {f.path: f.size for f in files}
+    frames_per_file = Counter()
+    for e in episodes:
+        e.data_path = prefix + e.data_path
+        frames_per_file[e.data_path] += e.length
+    for e in episodes:  # an episode's share of its data file, for download budgets
+        e.size = round(sizes.get(e.data_path, 0) * e.length / max(frames_per_file[e.data_path], 1))
+    data_bytes = sum(sizes.get(path, 0) for path in frames_per_file)
+    return LeRobotRemote(info, episodes, fetched, data_bytes)
+
+
+def read_parquet(hub: Hub, ref: DatasetRef, path: str, columns: list[str]) -> tuple[pa.Table, int]:
+    """Read only some columns of a remote Parquet file (range requests); returns the table and bytes fetched."""
+    with hub.open(ref, path) as f:
+        counter = _CountingReader(f)
+        parquet = pq.ParquetFile(counter)
+        present = [c for c in columns if c in parquet.schema_arrow.names]
+        table = parquet.read(columns=present)
+        return table, _fetched(f, counter)
 
 
 def dataset_license(info: Any) -> str | None:
@@ -215,6 +296,7 @@ def sample_episodes(
             used += episode.size
     return Sample(chosen, skipped, too_large=len(episodes) - count)
 
+
 def format_size(n: int) -> str:
     if n < 1e6:
         return f"{n / 1e3:.0f} KB"
@@ -232,6 +314,7 @@ def short_names(paths: list[str], width: int = 44) -> dict[str, str]:
     names = ["/".join(p) for p in parts]
     return {path: name if len(name) <= width else name[: width - 1] + "…" for path, name in zip(paths, names)}
 
+
 @dataclass
 class EpisodeSummary:
     path: str
@@ -248,14 +331,18 @@ def remote_summary(dataset: RemoteDataset, episode: RemoteFile, hub: Hub | None 
     with hub.open(dataset.ref, episode.path) as f:
         counter = _CountingReader(f)
         summary = make_reader(counter).get_summary()
-        # Remote files report what was really fetched (whole range blocks); local files report bytes read.
-        fetched = getattr(getattr(f, "cache", None), "total_requested_bytes", None) or counter.bytes
+        fetched = _fetched(f, counter)
     if summary is None or summary.statistics is None:
         return None
     stats = summary.statistics
     topics = {c.topic: summary.schemas[c.schema_id].name for c in summary.channels.values()}
     duration = (stats.message_end_time - stats.message_start_time) / 1e9
     return EpisodeSummary(episode.path, episode.size, duration, stats.message_count, topics, fetched)
+
+
+def _fetched(f: BinaryIO, counter: "_CountingReader") -> int:
+    """Remote files report what was really transferred (whole range blocks); local files report bytes read."""
+    return getattr(getattr(f, "cache", None), "total_requested_bytes", None) or counter.bytes
 
 
 class _CountingReader:
@@ -278,3 +365,10 @@ class _CountingReader:
 
     def seekable(self) -> bool:
         return True
+
+    def readable(self) -> bool:
+        return True
+
+    @property
+    def closed(self) -> bool:
+        return self.f.closed

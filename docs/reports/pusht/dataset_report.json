@@ -1,0 +1,172 @@
+{
+  "dataset": "lerobot/pusht",
+  "kind": "lerobot",
+  "license": "mit",
+  "status": "pass",
+  "episodes_total": 206,
+  "episodes_sampled": 10,
+  "bytes_downloaded": 914302,
+  "config": {
+    "robot_type": "unknown",
+    "time_source": "header",
+    "streams": [
+      {
+        "name": "observation.state",
+        "role": "state",
+        "topic": "observation.state",
+        "msg_field": "observation.state",
+        "names": null,
+        "unit": "unknown",
+        "nominal_hz": 10.0
+      },
+      {
+        "name": "action",
+        "role": "action",
+        "topic": "action",
+        "msg_field": "action",
+        "names": null,
+        "unit": "unknown",
+        "nominal_hz": 10.0
+      },
+      {
+        "name": "next.reward",
+        "role": "other",
+        "topic": "next.reward",
+        "msg_field": "next.reward",
+        "names": null,
+        "unit": null,
+        "nominal_hz": 10.0
+      }
+    ]
+  },
+  "episodes": [
+    {
+      "name": "episode 0 \u00b7 Push the T-shaped block onto th\u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 4233,
+      "status": "pass",
+      "frames": 161,
+      "duration_s": 16.1,
+      "download_s": 0.7287237920099869,
+      "problems": [],
+      "rates": {},
+      "error": null
+    },
+    {
+      "name": "episode 23 \u00b7 Push the T-shaped block onto t\u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 2892,
+      "status": "pass",
+      "frames": 110,
+      "duration_s": 11.0,
+      "download_s": 0.0,
+      "problems": [],
+      "rates": {},
+      "error": null
+    },
+    {
+      "name": "episode 46 \u00b7 Push the T-shaped block onto t\u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 2182,
+      "status": "pass",
+      "frames": 83,
+      "duration_s": 8.3,
+      "download_s": 0.0,
+      "problems": [],
+      "rates": {},
+      "error": null
+    },
+    {
+      "name": "episode 68 \u00b7 Push the T-shaped block onto t\u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 2366,
+      "status": "pass",
+      "frames": 90,
+      "duration_s": 9.0,
+      "download_s": 0.0,
+      "problems": [],
+      "rates": {},
+      "error": null
+    },
+    {
+      "name": "episode 91 \u00b7 Push the T-shaped block onto t\u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 2656,
+      "status": "pass",
+      "frames": 101,
+      "duration_s": 10.1,
+      "download_s": 0.0,
+      "problems": [],
+      "rates": {},
+      "error": null
+    },
+    {
+      "name": "episode 114 \u00b7 Push the T-shaped block onto \u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 4338,
+      "status": "pass",
+      "frames": 165,
+      "duration_s": 16.5,
+      "download_s": 0.0,
+      "problems": [],
+      "rates": {},
+      "error": null
+    },
+    {
+      "name": "episode 137 \u00b7 Push the T-shaped block onto \u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 2419,
+      "status": "pass",
+      "frames": 92,
+      "duration_s": 9.2,
+      "download_s": 0.0,
+      "problems": [],
+      "rates": {},
+      "error": null
+    },
+    {
+      "name": "episode 159 \u00b7 Push the T-shaped block onto \u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 2471,
+      "status": "pass",
+      "frames": 94,
+      "duration_s": 9.4,
+      "download_s": 0.0,
+      "problems": [],
+      "rates": {},
+      "error": null
+    },
+    {
+      "name": "episode 182 \u00b7 Push the T-shaped block onto \u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 1472,
+      "status": "pass",
+      "frames": 56,
+      "duration_s": 5.6,
+      "download_s": 0.0,
+      "problems": [],
+      "rates": {},
+      "error": null
+    },
+    {
+      "name": "episode 205 \u00b7 Push the T-shaped block onto \u2026",
+      "path": "data/chunk-000/file-000.parquet",
+      "size": 1288,
+      "status": "pass",
+      "frames": 49,
+      "duration_s": 4.9,
+      "download_s": 0.0,
+      "problems": [],
+      "rates": {},
+      "error": null
+    }
+  ],
+  "problems": [],
+  "rate_differences": {},
+  "not_sampled": {},
+  "too_large": 0,
+  "not_checked": {
+    "observation.image": "video frames are not decoded (timestamps come from the data rows)"
+  },
+  "metadata_issues": []
+}
