@@ -73,6 +73,7 @@ def test_metadata_contradictions(tmp_path):
 
 def test_reads_what_lerobot_itself_writes(tmp_path):
     """Round trip: robolake exports with the real LeRobot library, then reads that dataset back and checks it."""
+    pytest.importorskip("lerobot")  # CI installs the core only; this test runs with: uv run --extra lerobot pytest
     recording = simulate(tmp_path / "sim.mcap", SimConfig(seconds=3))
     out = tmp_path / "dataset"
     result = CliRunner().invoke(app, ["convert", str(recording), "-o", str(out), "--force"])
