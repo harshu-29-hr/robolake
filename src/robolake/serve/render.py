@@ -11,7 +11,7 @@ from html import escape
 from robolake.remote import format_size
 from robolake.scan import DatasetReport, EpisodeOutcome
 from robolake.schema import RobotConfig
-from robolake.validate.quality import ICON, CheckResult, QualityReport, Status
+from robolake.validate.quality import CheckResult, QualityReport, Status
 
 _chart_ids = itertools.count()
 
@@ -25,8 +25,19 @@ def _chart(svg: str) -> str:
     return f'<figure class="rl-chart">{svg}</figure>'
 
 
+GLYPH = {Status.PASS: "✓", Status.WARN: "!", Status.FAIL: "✕"}
+LABEL = {Status.PASS: "Pass", Status.WARN: "Warning", Status.FAIL: "Fail"}
+
+
 def _badge(status: Status) -> str:
-    return f'<span class="rl-badge rl-{status}">{ICON[status]} {str(status).upper()}</span>'
+    """Status as glyph and word, never color alone."""
+    return (f'<span class="rl-badge rl-{status}"><span aria-hidden="true">{GLYPH[status]}</span> '
+            f"{LABEL[status]}</span>")
+
+
+def _facts(pairs: list[tuple[str, str]]) -> str:
+    """A short list of labelled facts (already escaped)."""
+    return '<dl class="rl-facts">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in pairs) + "</dl>"
 
 
 def _problems(checks: list[CheckResult]) -> str:
@@ -53,8 +64,8 @@ def _episode(i: int, o: EpisodeOutcome, open_: bool) -> str:
         body = f'<p class="rl-error">{escape(o.error)}</p>'
     else:
         issues = f"{len(o.problems)} issue{'s' * (len(o.problems) != 1)}" if o.problems else "no issues"
-        head = (f"{_badge(o.status)} <b>{escape(o.name)}</b> <span class=\"rl-muted\">{o.duration_s:.1f} s · "
-                f"{o.frames} frames · {format_size(o.size)} · {issues}</span>")
+        head = (f"{_badge(o.status)} <b>{escape(o.name)}</b> <span class=\"rl-muted\">{o.duration_s:.1f} s, "
+                f"{o.frames} frames, {format_size(o.size)}, {issues}</span>")
         body = _problems(o.problems) + "".join(_chart(svg) for svg in o.charts.values())
     return f'<details class="rl-episode"{" open" * open_}><summary>{i}. {head}</summary>{body}</details>'
 
@@ -67,8 +78,9 @@ def dataset_html(report: DatasetReport) -> str:
         '<section class="rl-report">',
         (f'<h2><a href="https://huggingface.co/datasets/{escape(repo)}" target="_blank" rel="noopener">'
          f"{escape(report.dataset)}</a> {_badge(report.status)}</h2>"),
-        (f'<p class="rl-muted">license {escape(report.license or "none")} · {sampled} of {report.episodes_total} '
-         f"episodes checked · {escape(report.transfer_note)}</p>"),
+        _facts([("License", escape(report.license or "none")),
+                ("Checked", f"{sampled} of {report.episodes_total} episodes"),
+                ("Read", escape(report.transfer_note))]),
     ]
     parts.append(_notes("Metadata issues", [escape(m) for m in report.metadata_issues]))
 
@@ -113,8 +125,8 @@ def recording_html(report: QualityReport, charts: dict[str, str], config: RobotC
     parts = [
         '<section class="rl-report">',
         f"<h2>{escape(report.episode_id)} {_badge(report.status)}</h2>",
-        (f'<p class="rl-muted">{passed} of {len(report.checks)} checks passed · {len(config.streams)} streams '
-         "detected automatically</p>"),
+        _facts([("Checks", f"{passed} of {len(report.checks)} checks passed"),
+                ("Streams", f"{len(config.streams)} detected automatically")]),
         "<h3>Problems</h3>", _problems(failed),
         *(_chart(svg) for svg in charts.values()),
         ('<details class="rl-episode"><summary>Streams robolake detected</summary>'
