@@ -2305,9 +2305,15 @@ demo = [
 lerobot = [
     { name = "lerobot", extra = ["dataset"] },
 ]
+web = [
+    { name = "fastapi" },
+    { name = "python-multipart" },
+    { name = "uvicorn" },
+]
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpx" },
     { name = "ipykernel" },
     { name = "pytest" },
     { name = "ruff" },
@@ -2315,6 +2321,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "fastapi", marker = "extra == 'web'", specifier = ">=0.115" },
     { name = "gradio", marker = "extra == 'demo'", specifier = ">=6.33" },
     { name = "huggingface-hub", specifier = ">=1.0" },
     { name = "lerobot", extras = ["dataset"], marker = "extra == 'lerobot'", specifier = ">=0.7" },
@@ -2326,13 +2333,16 @@ requires-dist = [
     { name = "polars", specifier = ">=1.0" },
     { name = "pyarrow", specifier = ">=16.0" },
     { name = "pydantic", specifier = ">=2.5" },
+    { name = "python-multipart", marker = "extra == 'web'", specifier = ">=0.0.20" },
     { name = "pyyaml", specifier = ">=6.0.1" },
     { name = "typer", specifier = ">=0.13" },
+    { name = "uvicorn", marker = "extra == 'web'", specifier = ">=0.32" },
 ]
-provides-extras = ["lerobot", "demo"]
+provides-extras = ["lerobot", "demo", "web"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "httpx", specifier = ">=0.28" },
     { name = "ipykernel", specifier = ">=7.4.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },

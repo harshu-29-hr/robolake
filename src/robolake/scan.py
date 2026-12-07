@@ -215,6 +215,14 @@ class DatasetReport:
         return paths
 
 
+TIME_LIMIT = "time limit reached before this episode"
+
+
+def _out_of_time(deadline: float | None, i: int) -> bool:
+    """True once the deadline has passed; the first episode is always checked."""
+    return deadline is not None and i > 1 and time.monotonic() > deadline
+
+
 def scan_dataset(
     text: str,
     *,
@@ -227,8 +235,12 @@ def scan_dataset(
     on_start: Callable[[int, int, str, RemoteFile], None] | None = None,
     on_done: Callable[[EpisodeOutcome], None] | None = None,
     charts: bool = True,
+    time_limit_s: float | None = None,
 ) -> DatasetReport:
     """Sample up to n episodes within the size limits, then download, validate and delete them one at a time.
+
+    time_limit_s: stop starting new episodes after this many seconds (the first episode is always checked);
+    episodes left over are listed as not sampled. The web app uses it so one slow dataset cannot hold the server.
 
     Without a config, streams are auto-detected from the first episode and reused for the rest, so every episode
     is checked for the same streams; each stream's rate is measured per episode, because recordings in one dataset
@@ -236,11 +248,12 @@ def scan_dataset(
     """
     measure = config is None
     hub = hub or HubSource()
+    deadline = None if time_limit_s is None else time.monotonic() + time_limit_s
     ds = open_dataset(text, hub, allow_any_license=allow_any_license)
     if ds.lerobot:
         if config is not None:
             raise ValueError("--config is for MCAP datasets; a LeRobot dataset describes its own features")
-        return _scan_lerobot(ds, hub, n, max_bytes, on_start, on_done, charts)
+        return _scan_lerobot(ds, hub, n, max_bytes, on_start, on_done, charts, deadline)
     sample = sample_episodes(ds.episodes, n, max_bytes=max_bytes, max_file_bytes=max_file_bytes)
     if not sample.chosen:
         raise RemoteAccessError(f"no episode fits the size limits ({_size(max_file_bytes)} per episode)")
@@ -249,6 +262,9 @@ def scan_dataset(
     outcomes: list[EpisodeOutcome] = []
     with tempfile.TemporaryDirectory(prefix="robolake-scan-") as tmp:
         for i, episode in enumerate(sample.chosen, start=1):
+            if _out_of_time(deadline, i):
+                sample.skipped.update({e.path: TIME_LIMIT for e in sample.chosen[i - 1:]})
+                break
             if on_start:
                 on_start(i, len(sample.chosen), names[episode.path], episode)
             outcome = EpisodeOutcome(names[episode.path], episode.path, episode.size)
@@ -293,6 +309,7 @@ def _scan_lerobot(
     on_start: Callable[[int, int, str, RemoteFile], None] | None,
     on_done: Callable[[EpisodeOutcome], None] | None,
     charts: bool = True,
+    deadline: float | None = None,
 ) -> DatasetReport:
     """LeRobot: read only the numeric columns of the sampled episodes' data files; videos are never touched."""
     remote = ds.lerobot
@@ -304,6 +321,9 @@ def _scan_lerobot(
     outcomes: list[EpisodeOutcome] = []
     current_path, current_table, bytes_read = None, None, remote.bytes_fetched
     for i, episode in enumerate(sample.chosen, start=1):
+        if _out_of_time(deadline, i):
+            sample.skipped.update({e.path: TIME_LIMIT for e in sample.chosen[i - 1:]})
+            break
         name = episode.name if len(episode.name) <= 44 else episode.name[:43] + "…"
         if on_start:
             on_start(i, len(sample.chosen), name, episode)

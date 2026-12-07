@@ -222,6 +222,23 @@ def scan(
         raise typer.Exit(code=1)
 
 
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option(help="Address to listen on (0.0.0.0 inside a container)")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(envvar="PORT", help="Port to listen on (or the PORT variable)")] = 8000,
+) -> None:
+    """Run the web app: check a public Hugging Face dataset or an uploaded recording in the browser."""
+    try:
+        import uvicorn
+
+        from robolake.serve.app import create_app
+    except ImportError:
+        typer.echo('The web app needs a few more packages: pip install "robolake[web]"', err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(f"robolake web app on http://{host}:{port}  (Ctrl+C to stop)")
+    uvicorn.run(create_app(), host=host, port=port, log_level="warning")
+    
+
 @app.command(name="simulate")
 def simulate_cmd(
     out: Annotated[Path, typer.Argument(help="Path of the .mcap file to write")],

@@ -20,8 +20,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install robolake and dev tools (core only, no PyTorch)
-        run: uv sync --locked
+      - name: Install robolake, the web app and dev tools (no PyTorch)
+        run: uv sync --locked --extra web
 
       - name: Lint
         run: uv run ruff check .
