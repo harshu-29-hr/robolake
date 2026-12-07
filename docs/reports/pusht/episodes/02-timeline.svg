@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="194" viewBox="0 0 760 194" role="img" aria-labelledby="t d">
+<title id="t">Stream timeline — episode 23 · Push the T-shaped block onto t…</title><desc id="d">Timeline of 3 streams over 10.9 s with 0 gaps marked.</desc>
+<style>
+  svg { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .surface { fill: #ffffff; }
+  .ink { fill: #191919; } .ink2 { fill: #666666; }
+  .grid { stroke: #e7e7e7; } .axis { stroke: #c2c2c2; }
+  .present { fill: #84b9f3; } .break { fill: #ffffff; }
+  .late { fill: #fbb315; } .missing { fill: #dc3c3d; }
+  .pass { fill: #efefef; } .warn { fill: #fbb315; } .fail { fill: #dc3c3d; }
+  .on-warn { fill: #0b0b0b; } .on-fail { fill: #ffffff; }
+  .state { stroke: #257de0; } .action { stroke: #f47230; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .ink { fill: #efefef; } .ink2 { fill: #9c9c9c; }
+    .grid { stroke: #303030; } .axis { stroke: #474747; }
+    .present { fill: #1757ac; } .break { fill: #191919; }
+    .pass { fill: #383838; }
+    .state { stroke: #338ced; } .action { stroke: #e76624; }
+  }
+</style>
+<rect class="surface" width="760" height="194"/>
+<text x="16.0" y="26.0" class="ink" font-size="15" text-anchor="start" font-weight="600">Stream timeline — episode 23 · Push the T-shaped block onto t…</text>
+<text x="16.0" y="46.0" class="ink2" font-size="12" text-anchor="start" font-weight="normal">When each stream delivered data. Marked spans: gaps longer than 1.5× the expected period.</text>
+<rect class="present" x="16" y="58" width="12" height="10" rx="2"/>
+<text x="33.0" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">data</text>
+<rect class="late" x="72.8" y="58" width="12" height="10" rx="2"/>
+<text x="89.8" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">! late (1.5–2 periods)</text>
+<rect class="missing" x="241.2" y="58" width="12" height="10" rx="2"/>
+<text x="258.2" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">✕ missing messages</text>
+<line class="grid" x1="250.0" y1="72" x2="250.0" y2="150" stroke-width="1"/>
+<text x="250.0" y="166.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0 s</text>
+<line class="grid" x1="339.9" y1="72" x2="339.9" y2="150" stroke-width="1"/>
+<text x="339.9" y="166.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">2 s</text>
+<line class="grid" x1="429.8" y1="72" x2="429.8" y2="150" stroke-width="1"/>
+<text x="429.8" y="166.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">4 s</text>
+<line class="grid" x1="519.7" y1="72" x2="519.7" y2="150" stroke-width="1"/>
+<text x="519.7" y="166.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">6 s</text>
+<line class="grid" x1="609.6" y1="72" x2="609.6" y2="150" stroke-width="1"/>
+<text x="609.6" y="166.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">8 s</text>
+<line class="grid" x1="699.5" y1="72" x2="699.5" y2="150" stroke-width="1"/>
+<text x="699.5" y="166.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">10 s</text>
+<line class="axis" x1="250" y1="150" x2="740" y2="150"/>
+<text x="240" y="91" class="ink2" font-size="11" text-anchor="end">observation.state<title>observation.state · observation.state</title></text>
+<rect class="present" x="250.0" y="82" width="490.0" height="12" rx="2"><title>observation.state: 110 messages, 10.9 s</title></rect>
+<text x="240" y="115" class="ink2" font-size="11" text-anchor="end">action<title>action · action</title></text>
+<rect class="present" x="250.0" y="106" width="490.0" height="12" rx="2"><title>action: 110 messages, 10.9 s</title></rect>
+<text x="240" y="139" class="ink2" font-size="11" text-anchor="end">next.reward<title>next.reward · next.reward</title></text>
+<rect class="present" x="250.0" y="130" width="490.0" height="12" rx="2"><title>next.reward: 110 messages, 10.9 s</title></rect>
+</svg>

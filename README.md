@@ -29,16 +29,20 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 pip install robolake            # or: uv tool install robolake
 robolake simulate demo.mcap
 robolake inspect demo.mcap
-robolake validate demo.mcap     # no config needed: streams are auto-detected
+robolake validate demo.mcap --report-dir report   # no config needed; writes quality.md with charts
+```
+
 Check a public robot dataset on Hugging Face:
 
 ```bash
 robolake peek Voxel51/ABC-130k                       # what's inside: reads ~300 KB per episode
-robolake scan Voxel51/ABC-130k -n 10 --max-file-mb 100 --report-dir report   # validate a sample
+robolake scan Voxel51/ABC-130k -n 10 --report-dir report   # validate a sample, with charts
 robolake scan lerobot/pusht -n 10                    # LeRobot datasets too: reads numeric columns, never videos
 ```
 
-Example reports: [ABC-130k (MCAP)](docs/reports/abc130k/dataset_report.md) · [Push-T (LeRobot)](docs/reports/pusht/dataset_report.md).
+Example reports: [ABC-130k (MCAP)](docs/reports/abc130k/dataset_report.md) · [Push-T (LeRobot)](docs/reports/pusht/dataset_report.md) · [how to read the charts](docs/13-charts.md)
+
+![Checks across 10 sampled ABC-130k episodes](docs/reports/abc130k/checks.svg)
 ```
 
 To convert to LeRobot datasets: `pip install "robolake[lerobot]"`.
@@ -80,6 +84,7 @@ For your own robot, just run `robolake validate your_recording.mcap`. robolake w
 - [x] CLI and Hugging Face showcase (REST API planned)
 - [x] CI and PyPI release
 - [x] Remote checks of public Hugging Face datasets (`peek`, `scan`)
+- [x] Charts in quality and dataset reports
 - [ ] Public website: paste a dataset URL or upload a recording
 - [ ] Streaming fleet ingestion
 

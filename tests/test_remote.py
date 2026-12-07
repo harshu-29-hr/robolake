@@ -216,6 +216,8 @@ def test_scan_command_writes_a_dataset_report(abc_hub_root, tmp_path, monkeypatc
     markdown = (tmp_path / "report" / "dataset_report.md").read_text()
     assert "3 of 7 episodes sampled" in markdown and "## Streams checked" in markdown
     assert "## Recording rates that differ between episodes" in markdown  # 100 Hz first episode vs 50 Hz
+    assert (tmp_path / "report" / "checks.svg").exists() and "![checks across the sample](checks.svg)" in markdown
+    assert (tmp_path / "report" / "episodes" / "01-timeline.svg").exists()  # one set of charts per readable episode
 
 
 

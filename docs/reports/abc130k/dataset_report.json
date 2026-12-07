@@ -1,10 +1,11 @@
 {
   "dataset": "Voxel51/ABC-130k",
+  "kind": "mcap",
   "license": "apache-2.0",
   "status": "warn",
   "episodes_total": 40,
   "episodes_sampled": 10,
-  "bytes_downloaded": 583337968,
+  "bytes_downloaded": 675982501,
   "config": {
     "robot_type": "auto",
     "time_source": "header",
@@ -16,16 +17,16 @@
         "msg_field": "position",
         "names": null,
         "unit": "rad",
-        "nominal_hz": 200.0
+        "nominal_hz": 30.0
       },
       {
-        "name": "other.left_arm_state",
-        "role": "other",
+        "name": "observation.state",
+        "role": "state",
         "topic": "/left-arm-state",
         "msg_field": "position",
         "names": null,
         "unit": "rad",
-        "nominal_hz": 281.0
+        "nominal_hz": 30.0
       },
       {
         "name": "other.left_ee_action",
@@ -34,7 +35,7 @@
         "msg_field": "position",
         "names": null,
         "unit": null,
-        "nominal_hz": 200.0
+        "nominal_hz": 30.0
       },
       {
         "name": "other.left_ee_state",
@@ -43,7 +44,7 @@
         "msg_field": "position",
         "names": null,
         "unit": null,
-        "nominal_hz": 281.0
+        "nominal_hz": 30.0
       },
       {
         "name": "observation.images.left_wrist_camera",
@@ -61,16 +62,16 @@
         "msg_field": "position",
         "names": null,
         "unit": "rad",
-        "nominal_hz": 200.0
+        "nominal_hz": 30.0
       },
       {
-        "name": "observation.state",
-        "role": "state",
+        "name": "other.right_arm_state",
+        "role": "other",
         "topic": "/right-arm-state",
         "msg_field": "position",
         "names": null,
         "unit": "rad",
-        "nominal_hz": 283.0
+        "nominal_hz": 30.0
       },
       {
         "name": "other.right_ee_action",
@@ -79,7 +80,7 @@
         "msg_field": "position",
         "names": null,
         "unit": null,
-        "nominal_hz": 200.0
+        "nominal_hz": 30.0
       },
       {
         "name": "other.right_ee_state",
@@ -88,7 +89,7 @@
         "msg_field": "position",
         "names": null,
         "unit": null,
-        "nominal_hz": 283.0
+        "nominal_hz": 30.0
       },
       {
         "name": "observation.images.right_wrist_camera",
@@ -112,74 +113,191 @@
   },
   "episodes": [
     {
-      "name": "fold_a_paper_plane_with_a_square_sheet_of_p\u2026",
-      "path": "data/val/fold_a_paper_plane_with_a_square_sheet_of_paper_pick_it_up_from_the_middle/episode_e55cc103-bbdb-4ea8-99e9-86261cde32f2/episode.fo.mcap",
-      "size": 74094750,
-      "status": "pass",
-      "frames": 4035,
-      "duration_s": 134.466665322,
-      "download_s": 2.3089779170113616,
-      "problems": [],
-      "rates": {
-        "action.left_arm_action": 200.0,
-        "other.left_arm_state": 281.0,
-        "other.left_ee_action": 200.0,
-        "other.left_ee_state": 281.0,
-        "observation.images.left_wrist_camera": 30.0,
-        "action.right_arm_action": 200.0,
-        "observation.state": 283.0,
-        "other.right_ee_action": 200.0,
-        "other.right_ee_state": 283.0,
-        "observation.images.right_wrist_camera": 30.0,
-        "observation.images.top_camera": 30.0
-      },
-      "error": null
-    },
-    {
-      "name": "insert_the_plug/episode_fffa456e-057a-4898-\u2026",
-      "path": "data/val/insert_the_plug/episode_fffa456e-057a-4898-9f09-2361e52dba1a/episode.fo.mcap",
-      "size": 55281674,
+      "name": "clear_the_kitchen_counter/episode_9b2f49d7-\u2026",
+      "path": "data/val/clear_the_kitchen_counter/episode_9b2f49d7-515a-44b4-8c96-23715a796b09/episode.fo.mcap",
+      "size": 228875350,
       "status": "warn",
-      "frames": 2776,
-      "duration_s": 93.223648768,
-      "download_s": 1.689180082990788,
+      "frames": 6402,
+      "duration_s": 215.01487539200002,
+      "download_s": 5.726779416960198,
       "problems": [
         {
           "check": "frame_gaps",
           "stream": "observation.images.left_wrist_camera",
           "status": "warn",
-          "value": 0.010431654676258994,
-          "message": "29 of 2780 gaps (1.04%) > 50.0 ms (expected 30 Hz); ~29 missing; longest 66.7 ms"
+          "value": 0.03762685402029664,
+          "message": "241 of 6405 gaps (3.76%) > 50.0 ms (expected 30 Hz); ~3 missing; longest 100.2 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.right_wrist_camera",
           "status": "warn",
-          "value": 0.012589928057553957,
-          "message": "35 of 2780 gaps (1.26%) > 50.0 ms (expected 30 Hz); ~35 missing; longest 66.7 ms"
+          "value": 0.04059328649492584,
+          "message": "260 of 6405 gaps (4.06%) > 50.0 ms (expected 30 Hz); ~5 missing; longest 133.5 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.top_camera",
           "status": "warn",
-          "value": 0.008633093525179856,
-          "message": "24 of 2780 gaps (0.86%) > 50.0 ms (expected 30 Hz); ~24 missing; longest 66.7 ms"
+          "value": 0.039032006245121,
+          "message": "250 of 6405 gaps (3.90%) > 50.0 ms (expected 30 Hz); ~4 missing; longest 116.9 ms"
         }
       ],
       "rates": {
         "action.left_arm_action": 30.0,
-        "other.left_arm_state": 30.0,
+        "observation.state": 30.0,
         "other.left_ee_action": 30.0,
         "other.left_ee_state": 30.0,
         "observation.images.left_wrist_camera": 30.0,
         "action.right_arm_action": 30.0,
-        "observation.state": 30.0,
+        "other.right_arm_state": 30.0,
         "other.right_ee_action": 30.0,
         "other.right_ee_state": 30.0,
         "observation.images.right_wrist_camera": 30.0,
         "observation.images.top_camera": 30.0
       },
-      "error": null
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "pass",
+          "all streams pass"
+        ]
+      }
+    },
+    {
+      "name": "fold_the_inside_out_t_shirt/episode_c7fbe5d\u2026",
+      "path": "data/val/fold_the_inside_out_t_shirt/episode_c7fbe5d9-5cef-4b6c-9be7-552d02680a79/episode.fo.mcap",
+      "size": 82905877,
+      "status": "warn",
+      "frames": 3888,
+      "duration_s": 129.566665371,
+      "download_s": 2.403929291991517,
+      "problems": [
+        {
+          "check": "frame_gaps",
+          "stream": "action.left_arm_action",
+          "status": "warn",
+          "value": 0.007165697114458527,
+          "message": "186 of 25957 gaps (0.72%) > 7.5 ms (expected 200 Hz); ~63 missing; longest 14.3 ms"
+        },
+        {
+          "check": "frame_gaps",
+          "stream": "observation.state",
+          "status": "warn",
+          "value": 0.031574381957496025,
+          "message": "1092 of 34585 gaps (3.16%) > 5.3 ms (expected 282 Hz); ~681 missing; longest 20.1 ms"
+        },
+        {
+          "check": "frame_gaps",
+          "stream": "other.left_ee_action",
+          "status": "warn",
+          "value": 0.007165697114458527,
+          "message": "186 of 25957 gaps (0.72%) > 7.5 ms (expected 200 Hz); ~63 missing; longest 14.3 ms"
+        },
+        {
+          "check": "frame_gaps",
+          "stream": "other.left_ee_state",
+          "status": "warn",
+          "value": 0.031574381957496025,
+          "message": "1092 of 34585 gaps (3.16%) > 5.3 ms (expected 282 Hz); ~681 missing; longest 20.1 ms"
+        },
+        {
+          "check": "frame_gaps",
+          "stream": "action.right_arm_action",
+          "status": "warn",
+          "value": 0.006548788474132285,
+          "message": "170 of 25959 gaps (0.65%) > 7.5 ms (expected 200 Hz); ~53 missing; longest 13.2 ms"
+        },
+        {
+          "check": "frame_gaps",
+          "stream": "other.right_arm_state",
+          "status": "warn",
+          "value": 0.0294015811645219,
+          "message": "1019 of 34658 gaps (2.94%) > 5.3 ms (expected 281 Hz); ~629 missing; longest 17.0 ms"
+        },
+        {
+          "check": "frame_gaps",
+          "stream": "other.right_ee_action",
+          "status": "warn",
+          "value": 0.006548788474132285,
+          "message": "170 of 25959 gaps (0.65%) > 7.5 ms (expected 200 Hz); ~53 missing; longest 13.2 ms"
+        },
+        {
+          "check": "frame_gaps",
+          "stream": "other.right_ee_state",
+          "status": "warn",
+          "value": 0.0294015811645219,
+          "message": "1019 of 34658 gaps (2.94%) > 5.3 ms (expected 281 Hz); ~629 missing; longest 17.0 ms"
+        }
+      ],
+      "rates": {
+        "action.left_arm_action": 200.0,
+        "observation.state": 282.0,
+        "other.left_ee_action": 200.0,
+        "other.left_ee_state": 282.0,
+        "observation.images.left_wrist_camera": 30.0,
+        "action.right_arm_action": 200.0,
+        "other.right_arm_state": 281.0,
+        "other.right_ee_action": 200.0,
+        "other.right_ee_state": 281.0,
+        "observation.images.right_wrist_camera": 30.0,
+        "observation.images.top_camera": 30.0
+      },
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "action.left_arm_action, observation.state, other.left_ee_action, other.left_ee_state, action.right_arm_action, other.right_arm_state, other.right_ee_action, other.right_ee_state"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "pass",
+          "all streams pass"
+        ]
+      }
     },
     {
       "name": "open_the_umbrella/episode_ebcbf9d1-d42b-4ef\u2026",
@@ -188,7 +306,7 @@
       "status": "warn",
       "frames": 2414,
       "duration_s": 80.4258176,
-      "download_s": 2.322338583995588,
+      "download_s": 4.106827458017506,
       "problems": [
         {
           "check": "frame_gaps",
@@ -214,18 +332,48 @@
       ],
       "rates": {
         "action.left_arm_action": 30.0,
-        "other.left_arm_state": 30.0,
+        "observation.state": 30.0,
         "other.left_ee_action": 30.0,
         "other.left_ee_state": 30.0,
         "observation.images.left_wrist_camera": 30.0,
         "action.right_arm_action": 30.0,
-        "observation.state": 30.0,
+        "other.right_arm_state": 30.0,
         "other.right_ee_action": 30.0,
         "other.right_ee_state": 30.0,
         "observation.images.right_wrist_camera": 31.0,
         "observation.images.top_camera": 30.0
       },
-      "error": null
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "pass",
+          "all streams pass"
+        ]
+      }
     },
     {
       "name": "place_and_organize_the_chips_bags_onto_the_\u2026",
@@ -234,7 +382,7 @@
       "status": "warn",
       "frames": 1948,
       "duration_s": 65.369590016,
-      "download_s": 1.7215239169890992,
+      "download_s": 1.6383578330278397,
       "problems": [
         {
           "check": "frame_gaps",
@@ -260,248 +408,421 @@
       ],
       "rates": {
         "action.left_arm_action": 30.0,
-        "other.left_arm_state": 30.0,
+        "observation.state": 30.0,
         "other.left_ee_action": 30.0,
         "other.left_ee_state": 30.0,
         "observation.images.left_wrist_camera": 30.0,
         "action.right_arm_action": 30.0,
-        "observation.state": 30.0,
+        "other.right_arm_state": 30.0,
         "other.right_ee_action": 30.0,
         "other.right_ee_state": 30.0,
         "observation.images.right_wrist_camera": 30.0,
         "observation.images.top_camera": 30.0
       },
-      "error": null
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "pass",
+          "all streams pass"
+        ]
+      }
     },
     {
-      "name": "place_and_organize_the_stuffed_toys_onto_th\u2026",
-      "path": "data/val/place_and_organize_the_stuffed_toys_onto_the_shelf/episode_c38173da-a486-47d4-a859-cde506ccb672/episode.fo.mcap",
-      "size": 29091510,
+      "name": "place_the_coffee_filter_in_the_dripper/epis\u2026",
+      "path": "data/val/place_the_coffee_filter_in_the_dripper/episode_d1a409ed-e662-4bd4-8b00-4500fed7f07f/episode.fo.mcap",
+      "size": 32386986,
       "status": "warn",
-      "frames": 1301,
-      "duration_s": 43.644515584000004,
-      "download_s": 1.0961068330216222,
+      "frames": 1373,
+      "duration_s": 46.131794944000006,
+      "download_s": 1.3846467919647694,
       "problems": [
         {
           "check": "frame_gaps",
           "stream": "observation.images.left_wrist_camera",
           "status": "warn",
-          "value": 0.007668711656441718,
-          "message": "10 of 1304 gaps (0.77%) > 50.0 ms (expected 30 Hz); ~10 missing; longest 66.7 ms"
+          "value": 0.05591866376180102,
+          "message": "77 of 1377 gaps (5.59%) > 50.0 ms (expected 30 Hz); ~0 missing; longest 50.1 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.right_wrist_camera",
           "status": "warn",
-          "value": 0.014570552147239263,
-          "message": "19 of 1304 gaps (1.46%) > 50.0 ms (expected 30 Hz); ~19 missing; longest 66.7 ms"
+          "value": 0.04212055192447349,
+          "message": "58 of 1377 gaps (4.21%) > 50.0 ms (expected 30 Hz); ~1 missing; longest 66.8 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.top_camera",
           "status": "warn",
-          "value": 0.009202453987730062,
-          "message": "12 of 1304 gaps (0.92%) > 50.0 ms (expected 30 Hz); ~12 missing; longest 66.7 ms"
+          "value": 0.04647785039941903,
+          "message": "64 of 1377 gaps (4.65%) > 50.0 ms (expected 30 Hz); ~0 missing; longest 50.1 ms"
         }
       ],
       "rates": {
         "action.left_arm_action": 30.0,
-        "other.left_arm_state": 30.0,
+        "observation.state": 30.0,
         "other.left_ee_action": 30.0,
         "other.left_ee_state": 30.0,
         "observation.images.left_wrist_camera": 30.0,
         "action.right_arm_action": 30.0,
-        "observation.state": 30.0,
+        "other.right_arm_state": 30.0,
         "other.right_ee_action": 30.0,
         "other.right_ee_state": 30.0,
         "observation.images.right_wrist_camera": 30.0,
         "observation.images.top_camera": 30.0
       },
-      "error": null
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "pass",
+          "all streams pass"
+        ]
+      }
     },
     {
-      "name": "place_the_plates_into_the_plastic_bin_on_th\u2026",
-      "path": "data/val/place_the_plates_into_the_plastic_bin_on_the_countertop/episode_6751bfe7-9b70-4e81-85cf-f93be2929740/episode.fo.mcap",
-      "size": 21446015,
+      "name": "place_the_t_shirt_on_the_hanger/episode_bcd\u2026",
+      "path": "data/val/place_the_t_shirt_on_the_hanger/episode_bcd51baf-c523-4e3b-944f-fd50d4ea963b/episode.fo.mcap",
+      "size": 16820691,
       "status": "warn",
-      "frames": 667,
-      "duration_s": 22.438832128,
-      "download_s": 1.1492006669868715,
+      "frames": 639,
+      "duration_s": 21.338581248,
+      "download_s": 1.0700821250211447,
+      "problems": [
+        {
+          "check": "frame_gaps",
+          "stream": "observation.images.right_wrist_camera",
+          "status": "warn",
+          "value": 0.006230529595015576,
+          "message": "4 of 642 gaps (0.62%) > 50.0 ms (expected 30 Hz); ~4 missing; longest 66.7 ms"
+        }
+      ],
+      "rates": {
+        "action.left_arm_action": 30.0,
+        "observation.state": 30.0,
+        "other.left_ee_action": 30.0,
+        "other.left_ee_state": 30.0,
+        "observation.images.left_wrist_camera": 30.0,
+        "action.right_arm_action": 30.0,
+        "other.right_arm_state": 30.0,
+        "other.right_ee_action": 30.0,
+        "other.right_ee_state": 30.0,
+        "observation.images.right_wrist_camera": 30.0,
+        "observation.images.top_camera": 30.0
+      },
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "observation.images.right_wrist_camera"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "pass",
+          "all streams pass"
+        ]
+      }
+    },
+    {
+      "name": "put_the_screwdriver_in_the_bin/episode_02eb\u2026",
+      "path": "data/val/put_the_screwdriver_in_the_bin/episode_02eb2789-4234-4d4c-984e-08872ed00c1d/episode.fo.mcap",
+      "size": 3357259,
+      "status": "warn",
+      "frames": 131,
+      "duration_s": 4.374400512,
+      "download_s": 0.04156866599805653,
       "problems": [
         {
           "check": "frame_gaps",
           "stream": "observation.images.left_wrist_camera",
           "status": "warn",
-          "value": 0.01639344262295082,
-          "message": "11 of 671 gaps (1.64%) > 50.0 ms (expected 30 Hz); ~11 missing; longest 66.7 ms"
+          "value": 0.05185185185185185,
+          "message": "7 of 135 gaps (5.19%) > 50.0 ms (expected 30 Hz); ~0 missing; longest 50.1 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.right_wrist_camera",
           "status": "warn",
-          "value": 0.014903129657228018,
-          "message": "10 of 671 gaps (1.49%) > 50.0 ms (expected 30 Hz); ~10 missing; longest 66.7 ms"
+          "value": 0.05925925925925926,
+          "message": "8 of 135 gaps (5.93%) > 50.0 ms (expected 30 Hz); ~0 missing; longest 50.1 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.top_camera",
           "status": "warn",
-          "value": 0.010432190760059613,
-          "message": "7 of 671 gaps (1.04%) > 50.0 ms (expected 30 Hz); ~7 missing; longest 66.7 ms"
+          "value": 0.05925925925925926,
+          "message": "8 of 135 gaps (5.93%) > 50.0 ms (expected 30 Hz); ~0 missing; longest 50.1 ms"
+        },
+        {
+          "check": "idle_start",
+          "stream": "observation.state",
+          "status": "warn",
+          "value": 0.8320610687022901,
+          "message": "robot idle for the first 109 of 131 frames"
         }
       ],
       "rates": {
         "action.left_arm_action": 30.0,
-        "other.left_arm_state": 30.0,
+        "observation.state": 30.0,
         "other.left_ee_action": 30.0,
         "other.left_ee_state": 30.0,
         "observation.images.left_wrist_camera": 30.0,
         "action.right_arm_action": 30.0,
-        "observation.state": 30.0,
+        "other.right_arm_state": 30.0,
         "other.right_ee_action": 30.0,
         "other.right_ee_state": 30.0,
         "observation.images.right_wrist_camera": 30.0,
         "observation.images.top_camera": 30.0
       },
-      "error": null
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "warn",
+          "observation.state"
+        ]
+      }
     },
     {
-      "name": "put_away_the_umbrella/episode_50fca024-3e12\u2026",
-      "path": "data/val/put_away_the_umbrella/episode_50fca024-3e12-4841-84c2-9c9b095d7b23/episode.fo.mcap",
-      "size": 88134070,
+      "name": "set_the_dinner_table_for_one_person/episode\u2026",
+      "path": "data/val/set_the_dinner_table_for_one_person/episode_9949ff89-e1f4-48f1-9bde-9039d97a1ace/episode.fo.mcap",
+      "size": 26876164,
       "status": "warn",
-      "frames": 2758,
-      "duration_s": 92.52970163200001,
-      "download_s": 2.6499831250403076,
+      "frames": 1090,
+      "duration_s": 36.909234688000005,
+      "download_s": 1.3674421250470914,
       "problems": [
         {
           "check": "frame_gaps",
           "stream": "observation.images.left_wrist_camera",
           "status": "warn",
-          "value": 0.036567704561911656,
-          "message": "101 of 2762 gaps (3.66%) > 50.0 ms (expected 30 Hz); ~3 missing; longest 100.2 ms"
+          "value": 0.02010968921389397,
+          "message": "22 of 1094 gaps (2.01%) > 51.7 ms (expected 29 Hz); ~22 missing; longest 66.7 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.right_wrist_camera",
           "status": "warn",
-          "value": 0.042722664735698766,
-          "message": "118 of 2762 gaps (4.27%) > 50.0 ms (expected 30 Hz); ~3 missing; longest 100.2 ms"
+          "value": 0.021937842778793418,
+          "message": "24 of 1094 gaps (2.19%) > 50.0 ms (expected 30 Hz); ~24 missing; longest 66.7 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.top_camera",
           "status": "warn",
-          "value": 0.04163649529326575,
-          "message": "115 of 2762 gaps (4.16%) > 50.0 ms (expected 30 Hz); ~3 missing; longest 100.2 ms"
+          "value": 0.018281535648994516,
+          "message": "20 of 1094 gaps (1.83%) > 50.0 ms (expected 30 Hz); ~20 missing; longest 66.7 ms"
         }
       ],
       "rates": {
         "action.left_arm_action": 30.0,
-        "other.left_arm_state": 30.0,
+        "observation.state": 30.0,
         "other.left_ee_action": 30.0,
         "other.left_ee_state": 30.0,
-        "observation.images.left_wrist_camera": 30.0,
+        "observation.images.left_wrist_camera": 29.0,
         "action.right_arm_action": 30.0,
-        "observation.state": 30.0,
+        "other.right_arm_state": 30.0,
         "other.right_ee_action": 30.0,
         "other.right_ee_state": 30.0,
         "observation.images.right_wrist_camera": 30.0,
         "observation.images.top_camera": 30.0
       },
-      "error": null
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "pass",
+          "all streams pass"
+        ]
+      }
     },
     {
-      "name": "remove_the_socks_clipped_to_the_hanger/epis\u2026",
-      "path": "data/val/remove_the_socks_clipped_to_the_hanger/episode_cfe85fb7-6b19-4fb8-8f88-e9d68d161436/episode.fo.mcap",
-      "size": 38565762,
+      "name": "take_the_phone_out_of_the_phone_case/episod\u2026",
+      "path": "data/val/take_the_phone_out_of_the_phone_case/episode_e25ebd62-c367-4ee6-910e-c83e64976286/episode.fo.mcap",
+      "size": 80309044,
       "status": "warn",
-      "frames": 1299,
-      "duration_s": 43.543629568,
-      "download_s": 1.5834936249884777,
+      "frames": 3138,
+      "duration_s": 105.33689907200001,
+      "download_s": 2.2927982920082286,
       "problems": [
         {
           "check": "frame_gaps",
           "stream": "observation.images.left_wrist_camera",
           "status": "warn",
-          "value": 0.013835511145272867,
-          "message": "18 of 1301 gaps (1.38%) > 50.0 ms (expected 30 Hz); ~18 missing; longest 66.7 ms"
+          "value": 0.03532781667727562,
+          "message": "111 of 3142 gaps (3.53%) > 50.0 ms (expected 30 Hz); ~1 missing; longest 83.5 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.right_wrist_camera",
           "status": "warn",
-          "value": 0.013835511145272867,
-          "message": "18 of 1301 gaps (1.38%) > 50.0 ms (expected 30 Hz); ~18 missing; longest 66.7 ms"
+          "value": 0.03596435391470401,
+          "message": "113 of 3142 gaps (3.60%) > 50.0 ms (expected 30 Hz); ~1 missing; longest 83.5 ms"
         },
         {
           "check": "frame_gaps",
           "stream": "observation.images.top_camera",
           "status": "warn",
-          "value": 0.009223674096848577,
-          "message": "12 of 1301 gaps (0.92%) > 50.0 ms (expected 30 Hz); ~12 missing; longest 66.7 ms"
+          "value": 0.03723742838956079,
+          "message": "117 of 3142 gaps (3.72%) > 50.0 ms (expected 30 Hz); ~1 missing; longest 83.5 ms"
         }
       ],
       "rates": {
         "action.left_arm_action": 30.0,
-        "other.left_arm_state": 30.0,
+        "observation.state": 30.0,
         "other.left_ee_action": 30.0,
         "other.left_ee_state": 30.0,
         "observation.images.left_wrist_camera": 30.0,
         "action.right_arm_action": 30.0,
-        "observation.state": 30.0,
+        "other.right_arm_state": 30.0,
         "other.right_ee_action": 30.0,
         "other.right_ee_state": 30.0,
         "observation.images.right_wrist_camera": 30.0,
         "observation.images.top_camera": 30.0
       },
-      "error": null
-    },
-    {
-      "name": "take_the_beverage_out_of_the_canvas_bag/epi\u2026",
-      "path": "data/val/take_the_beverage_out_of_the_canvas_bag/episode_6a9d4cd6-9fca-404d-bb66-07ff8731197c/episode.fo.mcap",
-      "size": 72273057,
-      "status": "warn",
-      "frames": 1663,
-      "duration_s": 55.833170432,
-      "download_s": 2.456642290984746,
-      "problems": [
-        {
-          "check": "frame_gaps",
-          "stream": "observation.images.left_wrist_camera",
-          "status": "warn",
-          "value": 0.03719256148770246,
-          "message": "62 of 1667 gaps (3.72%) > 50.0 ms (expected 30 Hz); ~0 missing; longest 50.1 ms"
-        },
-        {
-          "check": "frame_gaps",
-          "stream": "observation.images.right_wrist_camera",
-          "status": "warn",
-          "value": 0.04799040191961608,
-          "message": "80 of 1667 gaps (4.80%) > 50.0 ms (expected 30 Hz); ~0 missing; longest 50.2 ms"
-        },
-        {
-          "check": "frame_gaps",
-          "stream": "observation.images.top_camera",
-          "status": "warn",
-          "value": 0.032993401319736056,
-          "message": "55 of 1667 gaps (3.30%) > 50.0 ms (expected 30 Hz); ~0 missing; longest 50.1 ms"
-        }
-      ],
-      "rates": {
-        "action.left_arm_action": 30.0,
-        "other.left_arm_state": 30.0,
-        "other.left_ee_action": 30.0,
-        "other.left_ee_state": 30.0,
-        "observation.images.left_wrist_camera": 30.0,
-        "action.right_arm_action": 30.0,
-        "observation.state": 30.0,
-        "other.right_ee_action": 30.0,
-        "other.right_ee_state": 30.0,
-        "observation.images.right_wrist_camera": 30.0,
-        "observation.images.top_camera": 30.0
-      },
-      "error": null
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "pass",
+          "all streams pass"
+        ]
+      }
     },
     {
       "name": "wrap_the_cables/episode_dea0b2c4-20bd-4dd9-\u2026",
@@ -510,7 +831,7 @@
       "status": "warn",
       "frames": 2039,
       "duration_s": 68.00386304,
-      "download_s": 1.702852166024968,
+      "download_s": 2.207317458000034,
       "problems": [
         {
           "check": "frame_gaps",
@@ -536,27 +857,51 @@
       ],
       "rates": {
         "action.left_arm_action": 30.0,
-        "other.left_arm_state": 30.0,
+        "observation.state": 30.0,
         "other.left_ee_action": 30.0,
         "other.left_ee_state": 30.0,
         "observation.images.left_wrist_camera": 30.0,
         "action.right_arm_action": 30.0,
-        "observation.state": 30.0,
+        "other.right_arm_state": 30.0,
         "other.right_ee_action": 30.0,
         "other.right_ee_state": 30.0,
         "observation.images.right_wrist_camera": 30.0,
         "observation.images.top_camera": 30.0
       },
-      "error": null
+      "error": null,
+      "cells": {
+        "coverage": [
+          "pass",
+          "all streams pass"
+        ],
+        "duplicates": [
+          "pass",
+          "all streams pass"
+        ],
+        "sensor_clock": [
+          "pass",
+          "all streams pass"
+        ],
+        "frame_gaps": [
+          "warn",
+          "observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera"
+        ],
+        "camera_staleness": [
+          "pass",
+          "all streams pass"
+        ],
+        "finite_values": [
+          "pass",
+          "all streams pass"
+        ],
+        "idle_start": [
+          "pass",
+          "all streams pass"
+        ]
+      }
     }
   ],
   "problems": [
-    {
-      "check": "frame_gaps",
-      "stream": "observation.images.left_wrist_camera",
-      "episodes_warned": 9,
-      "episodes_failed": 0
-    },
     {
       "check": "frame_gaps",
       "stream": "observation.images.right_wrist_camera",
@@ -565,8 +910,68 @@
     },
     {
       "check": "frame_gaps",
+      "stream": "observation.images.left_wrist_camera",
+      "episodes_warned": 8,
+      "episodes_failed": 0
+    },
+    {
+      "check": "frame_gaps",
       "stream": "observation.images.top_camera",
-      "episodes_warned": 9,
+      "episodes_warned": 8,
+      "episodes_failed": 0
+    },
+    {
+      "check": "frame_gaps",
+      "stream": "action.left_arm_action",
+      "episodes_warned": 1,
+      "episodes_failed": 0
+    },
+    {
+      "check": "frame_gaps",
+      "stream": "action.right_arm_action",
+      "episodes_warned": 1,
+      "episodes_failed": 0
+    },
+    {
+      "check": "frame_gaps",
+      "stream": "observation.state",
+      "episodes_warned": 1,
+      "episodes_failed": 0
+    },
+    {
+      "check": "frame_gaps",
+      "stream": "other.left_ee_action",
+      "episodes_warned": 1,
+      "episodes_failed": 0
+    },
+    {
+      "check": "frame_gaps",
+      "stream": "other.left_ee_state",
+      "episodes_warned": 1,
+      "episodes_failed": 0
+    },
+    {
+      "check": "frame_gaps",
+      "stream": "other.right_arm_state",
+      "episodes_warned": 1,
+      "episodes_failed": 0
+    },
+    {
+      "check": "frame_gaps",
+      "stream": "other.right_ee_action",
+      "episodes_warned": 1,
+      "episodes_failed": 0
+    },
+    {
+      "check": "frame_gaps",
+      "stream": "other.right_ee_state",
+      "episodes_warned": 1,
+      "episodes_failed": 0
+    },
+    {
+      "check": "idle_start",
+      "stream": "observation.state",
+      "episodes_warned": 1,
       "episodes_failed": 0
     }
   ],
@@ -575,9 +980,9 @@
       "30.0": 9,
       "200.0": 1
     },
-    "other.left_arm_state": {
+    "observation.state": {
       "30.0": 9,
-      "281.0": 1
+      "282.0": 1
     },
     "other.left_ee_action": {
       "30.0": 9,
@@ -585,15 +990,15 @@
     },
     "other.left_ee_state": {
       "30.0": 9,
-      "281.0": 1
+      "282.0": 1
     },
     "action.right_arm_action": {
       "30.0": 9,
       "200.0": 1
     },
-    "observation.state": {
+    "other.right_arm_state": {
       "30.0": 9,
-      "283.0": 1
+      "281.0": 1
     },
     "other.right_ee_action": {
       "30.0": 9,
@@ -601,9 +1006,11 @@
     },
     "other.right_ee_state": {
       "30.0": 9,
-      "283.0": 1
+      "281.0": 1
     }
   },
   "not_sampled": {},
-  "too_large": 10
+  "too_large": 1,
+  "not_checked": {},
+  "metadata_issues": []
 }

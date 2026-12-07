@@ -18,6 +18,7 @@ from robolake.ingest.lerobot_reader import (
     check_episode,
     config_from_info,
     episode_rows,
+    episode_to_ingest,
     metadata_issues,
 )
 from robolake.pipeline import run_pipeline
@@ -35,6 +36,7 @@ from robolake.remote import (
 from robolake.remote import format_size as _size
 from robolake.schema import RobotConfig
 from robolake.validate.quality import ICON, SEVERITY, CheckResult, Status
+from robolake.viz import check_cells, checks_svg, episode_charts
 
 
 @dataclass
@@ -49,6 +51,8 @@ class EpisodeOutcome:
     problems: list[CheckResult] = field(default_factory=list)  # every check that did not pass
     rates: dict[str, float] = field(default_factory=dict)  # stream -> rate measured in this episode
     error: str | None = None
+    cells: dict[str, tuple[Status, str]] = field(default_factory=dict)  # check -> (worst status, detail)
+    charts: dict[str, str] = field(default_factory=dict, repr=False)  # file name -> SVG (not in the JSON)
 
 
 @dataclass
@@ -115,7 +119,7 @@ class DatasetReport:
             "episodes_sampled": len(self.outcomes),
             "bytes_downloaded": self.bytes_downloaded,
             "config": self.config.model_dump(mode="json") if self.config else None,
-            "episodes": [asdict(o) for o in self.outcomes],
+            "episodes": [{k: v for k, v in asdict(o).items() if k != "charts"} for o in self.outcomes],
             "problems": [{"check": c, "stream": s, "episodes_warned": w, "episodes_failed": f}
                          for c, s, w, f in self.problem_counts()],
             "rate_differences": self.rate_differences(),
@@ -135,18 +139,20 @@ class DatasetReport:
                 f"{sampled} of {self.episodes_total} episodes sampled ({self.transfer_note})"
             ),
             "",
+            *([f"![checks across the sample]({self.CHECKS_CHART})", ""] if self.has_checks_chart else []),
             "## Episodes",
             "",
-            "| Episode | Size | Duration | Frames | Status | Issues |",
-            "|---|---|---|---|---|---|",
+            "| Episode | Size | Duration | Frames | Status | Issues | Charts |",
+            "|---|---|---|---|---|---|---|",
         ]
         for o in self.outcomes:
             if o.error:
-                lines.append(f"| {o.name} | {_size(o.size)} | | | ❌ error | {o.error} |")
+                lines.append(f"| {o.name} | {_size(o.size)} | | | ❌ error | {o.error} | |")
                 continue
             issues = ", ".join(f"{c.check} ({c.stream})" for c in o.problems) or "none"
+            links = " · ".join(f"[{Path(f).stem.split('-', 1)[-1]}](episodes/{f})" for f in o.charts)
             lines.append(f"| {o.name} | {_size(o.size)} | {o.duration_s:.1f} s | {o.frames} | "
-                         f"{ICON[o.status]} {o.status} | {issues} |")
+                         f"{ICON[o.status]} {o.status} | {issues} | {links} |")
 
         if self.metadata_issues:
             lines += ["", "## Metadata issues", ""]
@@ -182,10 +188,28 @@ class DatasetReport:
             lines += [f"- `{path}`: {reason}" for path, reason in self.not_sampled.items()]
         return "\n".join(lines) + "\n"
 
+    CHECKS_CHART = "checks.svg"
+
+    @property
+    def has_checks_chart(self) -> bool:
+        return any(o.cells for o in self.outcomes)
+
+    def checks_chart(self) -> str:
+        rows = [(o.name, None if o.error else o.cells) for o in self.outcomes]
+        return checks_svg(rows, f"Checks across {len(self.outcomes)} sampled episodes — {self.dataset}")
+
     def write(self, out_dir: str | Path) -> dict[str, Path]:
+        """Write dataset_report.json and .md, the checks grid, and each episode's charts under episodes/."""
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
         paths = {"json": out / "dataset_report.json", "markdown": out / "dataset_report.md"}
+        if self.has_checks_chart:
+            paths["checks"] = out / self.CHECKS_CHART
+            paths["checks"].write_text(self.checks_chart())
+        for outcome in self.outcomes:
+            for name, svg in outcome.charts.items():
+                (out / "episodes").mkdir(exist_ok=True)
+                (out / "episodes" / name).write_text(svg)
         paths["json"].write_text(json.dumps(self.to_dict(), indent=2, default=str))
         paths["markdown"].write_text(self.to_markdown())
         return paths
@@ -202,6 +226,7 @@ def scan_dataset(
     allow_any_license: bool = False,
     on_start: Callable[[int, int, str, RemoteFile], None] | None = None,
     on_done: Callable[[EpisodeOutcome], None] | None = None,
+    charts: bool = True,
 ) -> DatasetReport:
     """Sample up to n episodes within the size limits, then download, validate and delete them one at a time.
 
@@ -215,7 +240,7 @@ def scan_dataset(
     if ds.lerobot:
         if config is not None:
             raise ValueError("--config is for MCAP datasets; a LeRobot dataset describes its own features")
-        return _scan_lerobot(ds, hub, n, max_bytes, on_start, on_done)
+        return _scan_lerobot(ds, hub, n, max_bytes, on_start, on_done, charts)
     sample = sample_episodes(ds.episodes, n, max_bytes=max_bytes, max_file_bytes=max_file_bytes)
     if not sample.chosen:
         raise RemoteAccessError(f"no episode fits the size limits ({_size(max_file_bytes)} per episode)")
@@ -241,6 +266,10 @@ def scan_dataset(
                 outcome.frames = len(result.aligned.frames)
                 outcome.duration_s = float(result.aligned.frames["timestamp"].max() or 0.0)
                 outcome.problems = [c for c in result.report.checks if c.status is not Status.PASS]
+                outcome.cells = check_cells(result.report)
+                if charts:
+                    outcome.charts = episode_charts(result.ingest, episode_config, outcome.name, f"{i:02d}-",
+                                                    report=result.report)
             except Exception as e:  # noqa: BLE001 (one unreadable episode must not stop the whole scan)
                 outcome.error = f"{type(e).__name__}: {e}"
             finally:
@@ -263,6 +292,7 @@ def _scan_lerobot(
     max_bytes: int,
     on_start: Callable[[int, int, str, RemoteFile], None] | None,
     on_done: Callable[[EpisodeOutcome], None] | None,
+    charts: bool = True,
 ) -> DatasetReport:
     """LeRobot: read only the numeric columns of the sampled episodes' data files; videos are never touched."""
     remote = ds.lerobot
@@ -291,6 +321,10 @@ def _scan_lerobot(
             outcome.frames = rows.num_rows
             outcome.duration_s = rows.num_rows / info.fps
             outcome.problems = [c for c in report.checks if c.status is not Status.PASS]
+            outcome.cells = check_cells(report)
+            if charts:
+                ingest = episode_to_ingest(rows, suggestion.config, name)
+                outcome.charts = episode_charts(ingest, suggestion.config, name, f"{i:02d}-", report=report)
         except Exception as e:  # noqa: BLE001 (one unreadable episode must not stop the whole scan)
             outcome.error = f"{type(e).__name__}: {e}"
         outcomes.append(outcome)

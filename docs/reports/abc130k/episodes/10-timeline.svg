@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="386" viewBox="0 0 760 386" role="img" aria-labelledby="t d">
+<title id="t">Stream timeline — wrap_the_cables/episode_dea0b2c4-20bd-4dd9-…</title><desc id="d">Timeline of 11 streams over 68.2 s with 69 gaps marked.</desc>
+<style>
+  svg { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .surface { fill: #ffffff; }
+  .ink { fill: #191919; } .ink2 { fill: #666666; }
+  .grid { stroke: #e7e7e7; } .axis { stroke: #c2c2c2; }
+  .present { fill: #84b9f3; } .break { fill: #ffffff; }
+  .late { fill: #fbb315; } .missing { fill: #dc3c3d; }
+  .pass { fill: #efefef; } .warn { fill: #fbb315; } .fail { fill: #dc3c3d; }
+  .on-warn { fill: #0b0b0b; } .on-fail { fill: #ffffff; }
+  .state { stroke: #257de0; } .action { stroke: #f47230; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .ink { fill: #efefef; } .ink2 { fill: #9c9c9c; }
+    .grid { stroke: #303030; } .axis { stroke: #474747; }
+    .present { fill: #1757ac; } .break { fill: #191919; }
+    .pass { fill: #383838; }
+    .state { stroke: #338ced; } .action { stroke: #e76624; }
+  }
+</style>
+<rect class="surface" width="760" height="386"/>
+<text x="16.0" y="26.0" class="ink" font-size="15" text-anchor="start" font-weight="600">Stream timeline — wrap_the_cables/episode_dea0b2c4-20bd-4dd9-…</text>
+<text x="16.0" y="46.0" class="ink2" font-size="12" text-anchor="start" font-weight="normal">When each stream delivered data. Marked spans: gaps longer than 1.5× the expected period.</text>
+<rect class="present" x="16" y="58" width="12" height="10" rx="2"/>
+<text x="33.0" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">data</text>
+<rect class="late" x="72.8" y="58" width="12" height="10" rx="2"/>
+<text x="89.8" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">! late (1.5–2 periods)</text>
+<rect class="missing" x="241.2" y="58" width="12" height="10" rx="2"/>
+<text x="258.2" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">✕ missing messages</text>
+<rect class="present" x="384.8" y="58" width="12" height="10" rx="2"/><rect class="break" x="389.8" y="58" width="2" height="10"/>
+<text x="401.8" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">isolated gaps, check passed</text>
+<line class="grid" x1="250.0" y1="72" x2="250.0" y2="342" stroke-width="1"/>
+<text x="250.0" y="358.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0 s</text>
+<line class="grid" x1="393.6" y1="72" x2="393.6" y2="342" stroke-width="1"/>
+<text x="393.6" y="358.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">20 s</text>
+<line class="grid" x1="537.3" y1="72" x2="537.3" y2="342" stroke-width="1"/>
+<text x="537.3" y="358.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">40 s</text>
+<line class="grid" x1="680.9" y1="72" x2="680.9" y2="342" stroke-width="1"/>
+<text x="680.9" y="358.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">60 s</text>
+<line class="axis" x1="250" y1="342" x2="740" y2="342"/>
+<text x="240" y="91" class="ink2" font-size="11" text-anchor="end">action.left_arm_action<title>action.left_arm_action · /left-arm-action</title></text>
+<rect class="present" x="250.7" y="82" width="489.3" height="12" rx="2"><title>action.left_arm_action: 2043 messages, 68.1 s</title></rect>
+<rect class="break" x="540.4" y="82" width="2.0" height="12"><title>action.left_arm_action: 104.5 ms gap at 40.53 s (~2 missing) — within tolerance, check passed</title></rect>
+<text x="240" y="115" class="ink2" font-size="11" text-anchor="end">observation.state<title>observation.state · /left-arm-state</title></text>
+<rect class="present" x="250.7" y="106" width="489.3" height="12" rx="2"><title>observation.state: 2043 messages, 68.1 s</title></rect>
+<rect class="break" x="540.4" y="106" width="2.0" height="12"><title>observation.state: 104.5 ms gap at 40.53 s (~2 missing) — within tolerance, check passed</title></rect>
+<text x="240" y="139" class="ink2" font-size="11" text-anchor="end">other.left_ee_action<title>other.left_ee_action · /left-ee-action</title></text>
+<rect class="present" x="250.7" y="130" width="489.3" height="12" rx="2"><title>other.left_ee_action: 2043 messages, 68.1 s</title></rect>
+<rect class="break" x="540.4" y="130" width="2.0" height="12"><title>other.left_ee_action: 104.5 ms gap at 40.53 s (~2 missing) — within tolerance, check passed</title></rect>
+<text x="240" y="163" class="ink2" font-size="11" text-anchor="end">other.left_ee_state<title>other.left_ee_state · /left-ee-state</title></text>
+<rect class="present" x="250.7" y="154" width="489.3" height="12" rx="2"><title>other.left_ee_state: 2043 messages, 68.1 s</title></rect>
+<rect class="break" x="540.4" y="154" width="2.0" height="12"><title>other.left_ee_state: 104.5 ms gap at 40.53 s (~2 missing) — within tolerance, check passed</title></rect>
+<text x="240" y="187" class="ink2" font-size="11" text-anchor="end">observation.images.left_wrist_camera<title>observation.images.left_wrist_camera · /left-wrist-camera</title></text>
+<rect class="present" x="250.1" y="178" width="489.2" height="12" rx="2"><title>observation.images.left_wrist_camera: 2043 messages, 68.1 s</title></rect>
+<rect class="late" x="300.8" y="176" width="2.7" height="16"><title>observation.images.left_wrist_camera: 2 gaps from 7.19 to 7.34 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="326.3" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 50.1 ms gap at 10.74 s (late, nothing missing)</title></rect>
+<rect class="late" x="363.0" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 50.1 ms gap at 15.85 s (late, nothing missing)</title></rect>
+<rect class="late" x="367.1" y="176" width="2.5" height="16"><title>observation.images.left_wrist_camera: 2 gaps from 16.42 to 16.54 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="445.9" y="176" width="3.9" height="16"><title>observation.images.left_wrist_camera: 3 gaps from 27.39 to 27.71 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="508.4" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 50.1 ms gap at 36.09 s (late, nothing missing)</title></rect>
+<rect class="missing" x="539.7" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 100.2 ms gap at 40.43 s (~2 missing)</title></rect>
+<rect class="late" x="547.8" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 50.1 ms gap at 41.58 s (late, nothing missing)</title></rect>
+<rect class="late" x="580.2" y="176" width="4.2" height="16"><title>observation.images.left_wrist_camera: 3 gaps from 46.09 to 46.44 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="635.7" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 50.1 ms gap at 53.82 s (late, nothing missing)</title></rect>
+<rect class="late" x="650.1" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 50.1 ms gap at 55.82 s (late, nothing missing)</title></rect>
+<rect class="late" x="653.3" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 50.1 ms gap at 56.28 s (late, nothing missing)</title></rect>
+<rect class="late" x="656.5" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 50.1 ms gap at 56.71 s (late, nothing missing)</title></rect>
+<rect class="late" x="710.4" y="176" width="2.0" height="16"><title>observation.images.left_wrist_camera: 50.1 ms gap at 64.22 s (late, nothing missing)</title></rect>
+<text x="240" y="211" class="ink2" font-size="11" text-anchor="end">action.right_arm_action<title>action.right_arm_action · /right-arm-action</title></text>
+<rect class="present" x="250.7" y="202" width="489.3" height="12" rx="2"><title>action.right_arm_action: 2043 messages, 68.1 s</title></rect>
+<rect class="break" x="540.4" y="202" width="2.0" height="12"><title>action.right_arm_action: 104.5 ms gap at 40.53 s (~2 missing) — within tolerance, check passed</title></rect>
+<text x="240" y="235" class="ink2" font-size="11" text-anchor="end">other.right_arm_state<title>other.right_arm_state · /right-arm-state</title></text>
+<rect class="present" x="250.7" y="226" width="489.3" height="12" rx="2"><title>other.right_arm_state: 2043 messages, 68.1 s</title></rect>
+<rect class="break" x="540.4" y="226" width="2.0" height="12"><title>other.right_arm_state: 104.5 ms gap at 40.53 s (~2 missing) — within tolerance, check passed</title></rect>
+<text x="240" y="259" class="ink2" font-size="11" text-anchor="end">other.right_ee_action<title>other.right_ee_action · /right-ee-action</title></text>
+<rect class="present" x="250.7" y="250" width="489.3" height="12" rx="2"><title>other.right_ee_action: 2043 messages, 68.1 s</title></rect>
+<rect class="break" x="540.4" y="250" width="2.0" height="12"><title>other.right_ee_action: 104.5 ms gap at 40.53 s (~2 missing) — within tolerance, check passed</title></rect>
+<text x="240" y="283" class="ink2" font-size="11" text-anchor="end">other.right_ee_state<title>other.right_ee_state · /right-ee-state</title></text>
+<rect class="present" x="250.7" y="274" width="489.3" height="12" rx="2"><title>other.right_ee_state: 2043 messages, 68.1 s</title></rect>
+<rect class="break" x="540.4" y="274" width="2.0" height="12"><title>other.right_ee_state: 104.5 ms gap at 40.53 s (~2 missing) — within tolerance, check passed</title></rect>
+<text x="240" y="307" class="ink2" font-size="11" text-anchor="end">observation.images.right_wrist_camera<title>observation.images.right_wrist_camera · /right-wrist-camera</title></text>
+<rect class="present" x="250.0" y="298" width="489.3" height="12" rx="2"><title>observation.images.right_wrist_camera: 2043 messages, 68.1 s</title></rect>
+<rect class="late" x="275.9" y="296" width="2.0" height="16"><title>observation.images.right_wrist_camera: 50.1 ms gap at 3.72 s (late, nothing missing)</title></rect>
+<rect class="late" x="331.0" y="296" width="4.2" height="16"><title>observation.images.right_wrist_camera: 4 gaps from 11.39 to 11.74 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="413.6" y="296" width="3.0" height="16"><title>observation.images.right_wrist_camera: 2 gaps from 22.89 to 23.07 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="481.3" y="296" width="3.0" height="16"><title>observation.images.right_wrist_camera: 2 gaps from 32.32 to 32.51 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="missing" x="537.3" y="296" width="4.4" height="16"><title>observation.images.right_wrist_camera: 3 gaps from 40.12 to 40.54 s, longest 116.9 ms (~2 missing)</title></rect>
+<rect class="late" x="554.1" y="296" width="3.0" height="16"><title>observation.images.right_wrist_camera: 2 gaps from 42.46 to 42.64 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="614.4" y="296" width="2.7" height="16"><title>observation.images.right_wrist_camera: 2 gaps from 50.86 to 51.01 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="618.7" y="296" width="2.0" height="16"><title>observation.images.right_wrist_camera: 50.1 ms gap at 51.46 s (late, nothing missing)</title></rect>
+<rect class="late" x="622.8" y="296" width="2.0" height="16"><title>observation.images.right_wrist_camera: 50.1 ms gap at 52.03 s (late, nothing missing)</title></rect>
+<rect class="late" x="680.0" y="296" width="3.2" height="16"><title>observation.images.right_wrist_camera: 2 gaps from 59.99 to 60.21 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<text x="240" y="331" class="ink2" font-size="11" text-anchor="end">observation.images.top_camera<title>observation.images.top_camera · /top-camera</title></text>
+<rect class="present" x="250.0" y="322" width="489.3" height="12" rx="2"><title>observation.images.top_camera: 2043 messages, 68.1 s</title></rect>
+<rect class="late" x="272.6" y="320" width="3.2" height="16"><title>observation.images.top_camera: 2 gaps from 3.26 to 3.47 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="326.9" y="320" width="3.4" height="16"><title>observation.images.top_camera: 2 gaps from 10.82 to 11.07 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="408.3" y="320" width="5.8" height="16"><title>observation.images.top_camera: 3 gaps from 22.16 to 22.74 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="478.2" y="320" width="2.0" height="16"><title>observation.images.top_camera: 50.1 ms gap at 31.89 s (late, nothing missing)</title></rect>
+<rect class="late" x="535.4" y="320" width="2.0" height="16"><title>observation.images.top_camera: 50.1 ms gap at 39.85 s (late, nothing missing)</title></rect>
+<rect class="missing" x="539.7" y="320" width="2.0" height="16"><title>observation.images.top_camera: 116.9 ms gap at 40.42 s (~2 missing)</title></rect>
+<rect class="late" x="549.8" y="320" width="3.7" height="16"><title>observation.images.top_camera: 3 gaps from 41.86 to 42.14 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="555.1" y="320" width="2.0" height="16"><title>observation.images.top_camera: 50.1 ms gap at 42.59 s (late, nothing missing)</title></rect>
+<rect class="late" x="610.4" y="320" width="3.9" height="16"><title>observation.images.top_camera: 3 gaps from 50.29 to 50.61 s, longest 50.1 ms (late, nothing missing)</title></rect>
+<rect class="late" x="618.7" y="320" width="4.2" height="16"><title>observation.images.top_camera: 4 gaps from 51.46 to 51.81 s, longest 50.1 ms (late, nothing missing)</title></rect>
+</svg>

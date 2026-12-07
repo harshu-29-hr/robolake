@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="434" viewBox="0 0 760 434" role="img" aria-labelledby="t d">
+<title id="t">Checks across 10 sampled episodes — Voxel51/ABC-130k</title><desc id="d">Grid of 10 episodes by 7 checks.</desc>
+<style>
+  svg { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .surface { fill: #ffffff; }
+  .ink { fill: #191919; } .ink2 { fill: #666666; }
+  .grid { stroke: #e7e7e7; } .axis { stroke: #c2c2c2; }
+  .present { fill: #84b9f3; } .break { fill: #ffffff; }
+  .late { fill: #fbb315; } .missing { fill: #dc3c3d; }
+  .pass { fill: #efefef; } .warn { fill: #fbb315; } .fail { fill: #dc3c3d; }
+  .on-warn { fill: #0b0b0b; } .on-fail { fill: #ffffff; }
+  .state { stroke: #257de0; } .action { stroke: #f47230; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .ink { fill: #efefef; } .ink2 { fill: #9c9c9c; }
+    .grid { stroke: #303030; } .axis { stroke: #474747; }
+    .present { fill: #1757ac; } .break { fill: #191919; }
+    .pass { fill: #383838; }
+    .state { stroke: #338ced; } .action { stroke: #e76624; }
+  }
+</style>
+<rect class="surface" width="760" height="434"/>
+<text x="16.0" y="26.0" class="ink" font-size="15" text-anchor="start" font-weight="600">Checks across 10 sampled episodes — Voxel51/ABC-130k</text>
+<text x="16.0" y="46.0" class="ink2" font-size="12" text-anchor="start" font-weight="normal">Worst result of each check per episode, across all of the episode&#x27;s streams.</text>
+<rect class="pass" x="16" y="56" width="16" height="14" rx="2"/>
+<text x="38.0" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">pass</text>
+<rect class="warn" x="80.8" y="56" width="16" height="14" rx="2"/>
+<text x="88.8" y="67.0" class="on-warn" font-size="10" text-anchor="middle" font-weight="700">!</text>
+<text x="102.8" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">warn</text>
+<rect class="fail" x="145.6" y="56" width="16" height="14" rx="2"/>
+<text x="153.6" y="67.0" class="on-fail" font-size="10" text-anchor="middle" font-weight="700">✕</text>
+<text x="167.6" y="67.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">fail or unreadable</text>
+<text x="255.0" y="182" class="ink2" font-size="11" transform="rotate(-45 255.0 182)">camera_staleness</text>
+<text x="287.0" y="182" class="ink2" font-size="11" transform="rotate(-45 287.0 182)">coverage</text>
+<text x="319.0" y="182" class="ink2" font-size="11" transform="rotate(-45 319.0 182)">duplicates</text>
+<text x="351.0" y="182" class="ink2" font-size="11" transform="rotate(-45 351.0 182)">finite_values</text>
+<text x="383.0" y="182" class="ink2" font-size="11" transform="rotate(-45 383.0 182)">frame_gaps</text>
+<text x="415.0" y="182" class="ink2" font-size="11" transform="rotate(-45 415.0 182)">idle_start</text>
+<text x="447.0" y="182" class="ink2" font-size="11" transform="rotate(-45 447.0 182)">sensor_clock</text>
+<text x="230.0" y="204.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">clear_the_kitchen_counter/episode_9…</text>
+<rect class="pass" x="240" y="190" width="30" height="20" rx="2"><title>clear_the_kitchen_counter/episode_9b2f49d7-… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="190" width="30" height="20" rx="2"><title>clear_the_kitchen_counter/episode_9b2f49d7-… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="190" width="30" height="20" rx="2"><title>clear_the_kitchen_counter/episode_9b2f49d7-… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="190" width="30" height="20" rx="2"><title>clear_the_kitchen_counter/episode_9b2f49d7-… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="190" width="30" height="20" rx="2"><title>clear_the_kitchen_counter/episode_9b2f49d7-… · frame_gaps: warn — observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera</title></rect>
+<text x="383.0" y="204.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="400" y="190" width="30" height="20" rx="2"><title>clear_the_kitchen_counter/episode_9b2f49d7-… · idle_start: pass — all streams pass</title></rect>
+<rect class="pass" x="432" y="190" width="30" height="20" rx="2"><title>clear_the_kitchen_counter/episode_9b2f49d7-… · sensor_clock: pass — all streams pass</title></rect>
+<text x="230.0" y="226.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">fold_the_inside_out_t_shirt/episode…</text>
+<rect class="pass" x="240" y="212" width="30" height="20" rx="2"><title>fold_the_inside_out_t_shirt/episode_c7fbe5d… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="212" width="30" height="20" rx="2"><title>fold_the_inside_out_t_shirt/episode_c7fbe5d… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="212" width="30" height="20" rx="2"><title>fold_the_inside_out_t_shirt/episode_c7fbe5d… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="212" width="30" height="20" rx="2"><title>fold_the_inside_out_t_shirt/episode_c7fbe5d… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="212" width="30" height="20" rx="2"><title>fold_the_inside_out_t_shirt/episode_c7fbe5d… · frame_gaps: warn — action.left_arm_action, observation.state, other.left_ee_action, other.left_ee_state, action.right_arm_action, other.right_arm_state, other.right_ee_action, other.right_ee_state</title></rect>
+<text x="383.0" y="226.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="400" y="212" width="30" height="20" rx="2"><title>fold_the_inside_out_t_shirt/episode_c7fbe5d… · idle_start: pass — all streams pass</title></rect>
+<rect class="pass" x="432" y="212" width="30" height="20" rx="2"><title>fold_the_inside_out_t_shirt/episode_c7fbe5d… · sensor_clock: pass — all streams pass</title></rect>
+<text x="230.0" y="248.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">open_the_umbrella/episode_ebcbf9d1-…</text>
+<rect class="pass" x="240" y="234" width="30" height="20" rx="2"><title>open_the_umbrella/episode_ebcbf9d1-d42b-4ef… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="234" width="30" height="20" rx="2"><title>open_the_umbrella/episode_ebcbf9d1-d42b-4ef… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="234" width="30" height="20" rx="2"><title>open_the_umbrella/episode_ebcbf9d1-d42b-4ef… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="234" width="30" height="20" rx="2"><title>open_the_umbrella/episode_ebcbf9d1-d42b-4ef… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="234" width="30" height="20" rx="2"><title>open_the_umbrella/episode_ebcbf9d1-d42b-4ef… · frame_gaps: warn — observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera</title></rect>
+<text x="383.0" y="248.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="400" y="234" width="30" height="20" rx="2"><title>open_the_umbrella/episode_ebcbf9d1-d42b-4ef… · idle_start: pass — all streams pass</title></rect>
+<rect class="pass" x="432" y="234" width="30" height="20" rx="2"><title>open_the_umbrella/episode_ebcbf9d1-d42b-4ef… · sensor_clock: pass — all streams pass</title></rect>
+<text x="230.0" y="270.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">place_and_organize_the_chips_bags_o…</text>
+<rect class="pass" x="240" y="256" width="30" height="20" rx="2"><title>place_and_organize_the_chips_bags_onto_the_… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="256" width="30" height="20" rx="2"><title>place_and_organize_the_chips_bags_onto_the_… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="256" width="30" height="20" rx="2"><title>place_and_organize_the_chips_bags_onto_the_… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="256" width="30" height="20" rx="2"><title>place_and_organize_the_chips_bags_onto_the_… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="256" width="30" height="20" rx="2"><title>place_and_organize_the_chips_bags_onto_the_… · frame_gaps: warn — observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera</title></rect>
+<text x="383.0" y="270.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="400" y="256" width="30" height="20" rx="2"><title>place_and_organize_the_chips_bags_onto_the_… · idle_start: pass — all streams pass</title></rect>
+<rect class="pass" x="432" y="256" width="30" height="20" rx="2"><title>place_and_organize_the_chips_bags_onto_the_… · sensor_clock: pass — all streams pass</title></rect>
+<text x="230.0" y="292.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">place_the_coffee_filter_in_the_drip…</text>
+<rect class="pass" x="240" y="278" width="30" height="20" rx="2"><title>place_the_coffee_filter_in_the_dripper/epis… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="278" width="30" height="20" rx="2"><title>place_the_coffee_filter_in_the_dripper/epis… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="278" width="30" height="20" rx="2"><title>place_the_coffee_filter_in_the_dripper/epis… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="278" width="30" height="20" rx="2"><title>place_the_coffee_filter_in_the_dripper/epis… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="278" width="30" height="20" rx="2"><title>place_the_coffee_filter_in_the_dripper/epis… · frame_gaps: warn — observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera</title></rect>
+<text x="383.0" y="292.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="400" y="278" width="30" height="20" rx="2"><title>place_the_coffee_filter_in_the_dripper/epis… · idle_start: pass — all streams pass</title></rect>
+<rect class="pass" x="432" y="278" width="30" height="20" rx="2"><title>place_the_coffee_filter_in_the_dripper/epis… · sensor_clock: pass — all streams pass</title></rect>
+<text x="230.0" y="314.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">place_the_t_shirt_on_the_hanger/epi…</text>
+<rect class="pass" x="240" y="300" width="30" height="20" rx="2"><title>place_the_t_shirt_on_the_hanger/episode_bcd… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="300" width="30" height="20" rx="2"><title>place_the_t_shirt_on_the_hanger/episode_bcd… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="300" width="30" height="20" rx="2"><title>place_the_t_shirt_on_the_hanger/episode_bcd… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="300" width="30" height="20" rx="2"><title>place_the_t_shirt_on_the_hanger/episode_bcd… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="300" width="30" height="20" rx="2"><title>place_the_t_shirt_on_the_hanger/episode_bcd… · frame_gaps: warn — observation.images.right_wrist_camera</title></rect>
+<text x="383.0" y="314.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="400" y="300" width="30" height="20" rx="2"><title>place_the_t_shirt_on_the_hanger/episode_bcd… · idle_start: pass — all streams pass</title></rect>
+<rect class="pass" x="432" y="300" width="30" height="20" rx="2"><title>place_the_t_shirt_on_the_hanger/episode_bcd… · sensor_clock: pass — all streams pass</title></rect>
+<text x="230.0" y="336.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">put_the_screwdriver_in_the_bin/epis…</text>
+<rect class="pass" x="240" y="322" width="30" height="20" rx="2"><title>put_the_screwdriver_in_the_bin/episode_02eb… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="322" width="30" height="20" rx="2"><title>put_the_screwdriver_in_the_bin/episode_02eb… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="322" width="30" height="20" rx="2"><title>put_the_screwdriver_in_the_bin/episode_02eb… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="322" width="30" height="20" rx="2"><title>put_the_screwdriver_in_the_bin/episode_02eb… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="322" width="30" height="20" rx="2"><title>put_the_screwdriver_in_the_bin/episode_02eb… · frame_gaps: warn — observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera</title></rect>
+<text x="383.0" y="336.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="warn" x="400" y="322" width="30" height="20" rx="2"><title>put_the_screwdriver_in_the_bin/episode_02eb… · idle_start: warn — observation.state</title></rect>
+<text x="415.0" y="336.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="432" y="322" width="30" height="20" rx="2"><title>put_the_screwdriver_in_the_bin/episode_02eb… · sensor_clock: pass — all streams pass</title></rect>
+<text x="230.0" y="358.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">set_the_dinner_table_for_one_person…</text>
+<rect class="pass" x="240" y="344" width="30" height="20" rx="2"><title>set_the_dinner_table_for_one_person/episode… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="344" width="30" height="20" rx="2"><title>set_the_dinner_table_for_one_person/episode… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="344" width="30" height="20" rx="2"><title>set_the_dinner_table_for_one_person/episode… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="344" width="30" height="20" rx="2"><title>set_the_dinner_table_for_one_person/episode… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="344" width="30" height="20" rx="2"><title>set_the_dinner_table_for_one_person/episode… · frame_gaps: warn — observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera</title></rect>
+<text x="383.0" y="358.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="400" y="344" width="30" height="20" rx="2"><title>set_the_dinner_table_for_one_person/episode… · idle_start: pass — all streams pass</title></rect>
+<rect class="pass" x="432" y="344" width="30" height="20" rx="2"><title>set_the_dinner_table_for_one_person/episode… · sensor_clock: pass — all streams pass</title></rect>
+<text x="230.0" y="380.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">take_the_phone_out_of_the_phone_cas…</text>
+<rect class="pass" x="240" y="366" width="30" height="20" rx="2"><title>take_the_phone_out_of_the_phone_case/episod… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="366" width="30" height="20" rx="2"><title>take_the_phone_out_of_the_phone_case/episod… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="366" width="30" height="20" rx="2"><title>take_the_phone_out_of_the_phone_case/episod… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="366" width="30" height="20" rx="2"><title>take_the_phone_out_of_the_phone_case/episod… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="366" width="30" height="20" rx="2"><title>take_the_phone_out_of_the_phone_case/episod… · frame_gaps: warn — observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera</title></rect>
+<text x="383.0" y="380.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="400" y="366" width="30" height="20" rx="2"><title>take_the_phone_out_of_the_phone_case/episod… · idle_start: pass — all streams pass</title></rect>
+<rect class="pass" x="432" y="366" width="30" height="20" rx="2"><title>take_the_phone_out_of_the_phone_case/episod… · sensor_clock: pass — all streams pass</title></rect>
+<text x="230.0" y="402.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">wrap_the_cables/episode_dea0b2c4-20…</text>
+<rect class="pass" x="240" y="388" width="30" height="20" rx="2"><title>wrap_the_cables/episode_dea0b2c4-20bd-4dd9-… · camera_staleness: pass — all streams pass</title></rect>
+<rect class="pass" x="272" y="388" width="30" height="20" rx="2"><title>wrap_the_cables/episode_dea0b2c4-20bd-4dd9-… · coverage: pass — all streams pass</title></rect>
+<rect class="pass" x="304" y="388" width="30" height="20" rx="2"><title>wrap_the_cables/episode_dea0b2c4-20bd-4dd9-… · duplicates: pass — all streams pass</title></rect>
+<rect class="pass" x="336" y="388" width="30" height="20" rx="2"><title>wrap_the_cables/episode_dea0b2c4-20bd-4dd9-… · finite_values: pass — all streams pass</title></rect>
+<rect class="warn" x="368" y="388" width="30" height="20" rx="2"><title>wrap_the_cables/episode_dea0b2c4-20bd-4dd9-… · frame_gaps: warn — observation.images.left_wrist_camera, observation.images.right_wrist_camera, observation.images.top_camera</title></rect>
+<text x="383.0" y="402.0" class="on-warn" font-size="11" text-anchor="middle" font-weight="700">!</text>
+<rect class="pass" x="400" y="388" width="30" height="20" rx="2"><title>wrap_the_cables/episode_dea0b2c4-20bd-4dd9-… · idle_start: pass — all streams pass</title></rect>
+<rect class="pass" x="432" y="388" width="30" height="20" rx="2"><title>wrap_the_cables/episode_dea0b2c4-20bd-4dd9-… · sensor_clock: pass — all streams pass</title></rect>
+</svg>
