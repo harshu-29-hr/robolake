@@ -59,12 +59,13 @@ class QualityReport:
     def to_dict(self) -> dict:
         return {"episode_id": self.episode_id, "status": self.status, "checks": [asdict(c) for c in self.checks]}
 
-    def to_markdown(self) -> str:
+    def to_markdown(self, charts: list[str] | None = None) -> str:
         lines = [
             f"# Quality report — {self.episode_id}",
             "",
             f"**Overall: {ICON[self.status]} {self.status.upper()}**",
             "",
+            *[f"![{Path(name).stem}]({name})\n" for name in charts or []],
             "| Check | Stream | Status | Value | Details |",
             "|---|---|---|---|---|",
         ]
@@ -72,12 +73,16 @@ class QualityReport:
             lines.append(f"| {c.check} | {c.stream} | {ICON[c.status]} {c.status} | {c.value:.3g} | {c.message} |")
         return "\n".join(lines) + "\n"
 
-    def write(self, out_dir: str | Path) -> dict[str, Path]:
+    def write(self, out_dir: str | Path, charts: dict[str, str] | None = None) -> dict[str, Path]:
+        """Write quality.json and quality.md, plus any charts ({file name: SVG}), which the markdown embeds."""
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
         paths = {"json": out / "quality.json", "markdown": out / "quality.md"}
+        for name, svg in (charts or {}).items():
+            paths[name] = out / name
+            paths[name].write_text(svg)
         paths["json"].write_text(json.dumps(self.to_dict(), indent=2))
-        paths["markdown"].write_text(self.to_markdown())
+        paths["markdown"].write_text(self.to_markdown(list(charts or {})))
         return paths
 
 

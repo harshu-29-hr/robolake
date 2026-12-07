@@ -12,6 +12,7 @@ from robolake.remote import format_size as _size
 from robolake.schema import RobotConfig
 from robolake.sim import SimConfig, simulate
 from robolake.validate.quality import ICON, Status
+from robolake.viz import episode_charts
 
 app = typer.Typer(help="Ingest, align, validate and export multimodal robot data.", no_args_is_help=True)
 
@@ -67,8 +68,9 @@ def validate(
     result = run_pipeline(mcap, robot, fps=fps, tolerance_ms=tolerance_ms, reference=reference, build=False)
     _print_report(result.report)
     if report_dir:
-        paths = result.report.write(report_dir)
-        typer.echo(f"\nreport written to {paths['markdown']}")
+        charts = episode_charts(result.ingest, robot, result.report.episode_id, report=result.report)
+        paths = result.report.write(report_dir, charts=charts)
+        typer.echo(f"\nreport written to {paths['markdown']} (with {len(charts)} charts)")
     if result.report.status is Status.FAIL:
         raise typer.Exit(code=1)
 
