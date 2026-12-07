@@ -1,4 +1,4 @@
-![alt text](image.png)# robolake
+# robolake
 
 [![Showcase](https://img.shields.io/badge/🤗%20Space-showcase-blue)](https://huggingface.co/spaces/Harshith29hr/robolake)
 [![Dataset](https://img.shields.io/badge/🤗%20Dataset-robolake--sim--demo-yellow)](https://huggingface.co/datasets/Harshith29hr/robolake-sim-demo)
@@ -18,6 +18,8 @@ Robots log camera feeds, joint telemetry and action commands at different rates,
 - **Ingest** ROS 2 and Protobuf (Foxglove) MCAP recordings, and read LeRobot datasets (v3.0 and v2.1): de-duplicates messages, uses sensor timestamps *(HDF5 reader planned)*
 - **Time-align** multi-rate streams onto one timeline, with no future-data leakage
 - **Validate** episodes with robot-specific quality checks: duplicates, missing timestamps, dropped frames, coverage, camera staleness, NaN values, idle time *(joint limits and action-lag checks planned)*
+- **Chart** every report: a stream timeline (late vs missing messages), joint trajectories (state vs command) and, for a dataset scan, a grid of episodes × checks; plain SVG that renders on GitHub
+- **Check in the browser** with `robolake serve`: paste a Hugging Face dataset or upload a recording, watch each sampled episode get checked, and share the result as a link
 - **Store** clean telemetry as compressed Parquet *(Apache Iceberg + DuckDB fleet store planned)*
 - **Export** training-ready LeRobot v3 datasets and publish them to the Hugging Face Hub
 - **Check public datasets on Hugging Face** without downloading them all: `peek` reads only each file's summary; `scan` validates a sample of episodes and writes one dataset report
@@ -43,6 +45,13 @@ robolake scan lerobot/pusht -n 10                    # LeRobot datasets too: rea
 Example reports: [ABC-130k (MCAP)](docs/reports/abc130k/dataset_report.md) · [Push-T (LeRobot)](docs/reports/pusht/dataset_report.md) · [how to read the charts](docs/13-charts.md)
 
 ![Checks across 10 sampled ABC-130k episodes](docs/reports/abc130k/checks.svg)
+
+Or in the browser:
+
+```bash
+pip install "robolake[web]"
+robolake serve                  # http://127.0.0.1:8000
+```
 
 To convert to LeRobot datasets: `pip install "robolake[lerobot]"`.
 
@@ -84,6 +93,7 @@ For your own robot, just run `robolake validate your_recording.mcap`. robolake w
 - [x] CI and PyPI release
 - [x] Remote checks of public Hugging Face datasets (`peek`, `scan`)
 - [x] Charts in quality and dataset reports
+- [x] Web app (`robolake serve`)
 - [ ] Public website: paste a dataset URL or upload a recording
 - [ ] Streaming fleet ingestion
 
