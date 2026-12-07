@@ -1,6 +1,6 @@
 [project]
 name = "robolake"
-version = "0.4.0"
+version = "0.5.0"
 description = "Ingest, time-align, validate and export multimodal robot data (ROS 2 / MCAP to LeRobot v3)"
 readme = "README.md"
 license = "Apache-2.0"

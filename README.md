@@ -1,4 +1,4 @@
-# robolake
+![alt text](image.png)# robolake
 
 [![Showcase](https://img.shields.io/badge/🤗%20Space-showcase-blue)](https://huggingface.co/spaces/Harshith29hr/robolake)
 [![Dataset](https://img.shields.io/badge/🤗%20Dataset-robolake--sim--demo-yellow)](https://huggingface.co/datasets/Harshith29hr/robolake-sim-demo)
@@ -43,7 +43,6 @@ robolake scan lerobot/pusht -n 10                    # LeRobot datasets too: rea
 Example reports: [ABC-130k (MCAP)](docs/reports/abc130k/dataset_report.md) · [Push-T (LeRobot)](docs/reports/pusht/dataset_report.md) · [how to read the charts](docs/13-charts.md)
 
 ![Checks across 10 sampled ABC-130k episodes](docs/reports/abc130k/checks.svg)
-```
 
 To convert to LeRobot datasets: `pip install "robolake[lerobot]"`.
 
