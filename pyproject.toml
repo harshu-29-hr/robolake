@@ -1,6 +1,6 @@
 [project]
 name = "robolake"
-version = "0.6.0"
+version = "0.7.0"
 description = "Ingest, time-align, validate and export multimodal robot data (ROS 2 / MCAP to LeRobot v3)"
 readme = "README.md"
 license = "Apache-2.0"
@@ -36,6 +36,7 @@ Homepage = "https://github.com/harshu-29-hr/robolake"
 Repository = "https://github.com/harshu-29-hr/robolake"
 Issues = "https://github.com/harshu-29-hr/robolake/issues"
 Showcase = "https://huggingface.co/spaces/Harshith29hr/robolake"
+Website = "https://robolake-594756710231.us-central1.run.app"
 
 
 [project.scripts]

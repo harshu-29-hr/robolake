@@ -7,6 +7,8 @@
 
 **Open-source pipelines to ingest, time-align, validate and serve multimodal robot data for training and fleet operations.**
 
+**Try it in your browser: [robolake-594756710231.us-central1.run.app](https://robolake-594756710231.us-central1.run.app/?dataset=lerobot/pusht)** (paste a public Hugging Face robot dataset or upload an MCAP recording; nothing to install)
+
 > 🚧 Under active development
 
 ## The problem
@@ -94,7 +96,7 @@ For your own robot, just run `robolake validate your_recording.mcap`. robolake w
 - [x] Remote checks of public Hugging Face datasets (`peek`, `scan`)
 - [x] Charts in quality and dataset reports
 - [x] Web app (`robolake serve`)
-- [ ] Public website: paste a dataset URL or upload a recording
+- [x] Public website: paste a dataset URL or upload a recording
 - [ ] Streaming fleet ingestion
 
 ## License
