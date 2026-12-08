@@ -1,6 +1,6 @@
 """Look at public Hugging Face datasets without downloading them.
 
-- Only public, non-gated datasets with an open license are read (anonymous access: no token is ever sent).
+- Only public, non-gated datasets with an open license are read (anonymous unless a server sets ROBOLAKE_HF_TOKEN).
 - A few episodes are sampled, spread evenly across the dataset, never the whole thing.
 - MCAP files keep a summary (topics, counts, time range) at the END of the file, so it can be read with
   HTTP range requests: a few hundred KB instead of the full recording.
@@ -8,6 +8,7 @@
   columns of their Parquet data files; their videos are never downloaded.
 """
 
+import os
 import re
 from collections import Counter
 from collections.abc import Iterable, Iterator
@@ -97,20 +98,30 @@ class Hub(Protocol):
     def download(self, ref: DatasetRef, path: str, dest_dir: Path) -> Path: ...
 
 
+RATE_LIMITED = "Hugging Face is limiting requests right now. Please try again in a minute."
+
+
 class HubSource:
-    """Anonymous access to the Hugging Face Hub (token=False), so only public data can ever be read."""
+    """Read access to the Hugging Face Hub.
+
+    Anonymous by default (token=False). A server can set ROBOLAKE_HF_TOKEN so that its requests count against its
+    own account's rate limit instead of a shared cloud IP address. Private and gated datasets are still refused by
+    open_dataset, with or without a token.
+    """
 
     def __init__(self) -> None:
         from huggingface_hub import HfApi, HfFileSystem
         from huggingface_hub.utils import logging as hub_logging
 
-        hub_logging.set_verbosity_error()  # anonymous on purpose: the Hub's "set a token" tip doesn't apply
-        self.api = HfApi(token=False)
-        self.fs = HfFileSystem(token=False)
+        hub_logging.set_verbosity_error()  # robolake prints its own messages
+        self.token: str | bool = os.environ.get("ROBOLAKE_HF_TOKEN") or False
+        self.api = HfApi(token=self.token)
+        self.fs = HfFileSystem(token=self.token)
 
     def info(self, ref: DatasetRef) -> Any:
         from huggingface_hub.utils import (
             GatedRepoError,
+            HfHubHTTPError,
             RepositoryNotFoundError,
             RevisionNotFoundError,
         )
@@ -123,6 +134,10 @@ class HubSource:
             raise RemoteAccessError(f"revision {ref.revision!r} not found in {ref.repo_id}") from e
         except RepositoryNotFoundError as e:
             raise RemoteAccessError(f"{ref.repo_id} was not found, or it is private") from e
+        except HfHubHTTPError as e:
+            if e.response is not None and e.response.status_code == 429:
+                raise RemoteAccessError(RATE_LIMITED) from e
+            raise
 
     def list_files(self, ref: DatasetRef) -> Iterator[RemoteFile]:
         from huggingface_hub.hf_api import RepoFile
@@ -144,7 +159,7 @@ class HubSource:
 
         disable_progress_bars()  # robolake prints its own progress
         local = hf_hub_download(ref.repo_id, path, repo_type="dataset", revision=ref.revision, local_dir=dest_dir,
-                                token=False)
+                                token=self.token)
         return Path(local)
 
 

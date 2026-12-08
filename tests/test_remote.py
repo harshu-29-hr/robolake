@@ -255,3 +255,13 @@ def test_scan_lerobot_checks_episodes_without_touching_videos(tmp_path):
     assert [p for p in hub.opened if p.startswith("data/")] == [  # 5 episodes in 3 files: each file read once
         "data/chunk-000/file-000.parquet", "data/chunk-000/file-001.parquet", "data/chunk-000/file-002.parquet"]
     assert "LeRobot dataset" in report.to_markdown()
+
+
+
+def test_hub_source_is_anonymous_unless_a_server_token_is_set(monkeypatch):
+    from robolake.remote import HubSource
+
+    monkeypatch.delenv("ROBOLAKE_HF_TOKEN", raising=False)
+    assert HubSource().token is False  # never picks up a personal login by accident
+    monkeypatch.setenv("ROBOLAKE_HF_TOKEN", "hf_example")
+    assert HubSource().token == "hf_example"
