@@ -19,7 +19,7 @@
 - **Two outputs:** `quality.json` for pipelines/CI, `quality.md` for people.
 
 ## Result on the ROBOTIS recording
-Overall: **⚠️ WARN** ([full report](reports/robotis_ep0_quality.md))
+Overall: **⚠️ WARN**
 - Warnings: duplicates on `observation.state` (50%) and both wrist cameras (~50%); no sensor clock on both arm command streams (100%).
 - Passes: coverage 100% on every stream; camera staleness 0.0 ms (head) and ~15 ms (wrists) with head-camera alignment; no NaN/inf values.
 - Idle start: 0.24 (e.g. "robot idle for the first 3 of 125 frames, pass").
