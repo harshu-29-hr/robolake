@@ -4,6 +4,12 @@
 
 **Try it in your browser: [robolake-594756710231.us-central1.run.app](https://robolake-594756710231.us-central1.run.app/?dataset=lerobot/pusht)** (paste a public Hugging Face robot dataset or upload an MCAP recording; nothing to install)
 
+
+
+https://github.com/user-attachments/assets/563eea85-46d7-4074-8db5-52401b273554
+
+
+
 ## The problem
 
 Robots log camera feeds, joint telemetry and action commands at different rates, on different clocks, in different formats (MCAP / ROS 2 bags, HDF5). Before any of it can train a policy, someone has to align it, catch bad episodes and convert it. `robolake` does that step.
